@@ -1,0 +1,257 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2026-08-21 17:45:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "proposal_version",
+  "opportunity",
+  "customer",
+  "agency",
+  "client",
+  "executive",
+  "cb_1",
+  "proposal_date",
+  "valid_until",
+  "media_type",
+  "currency",
+  "proposal_status",
+  "is_finalized",
+  "sb_approval",
+  "approval_level_required",
+  "current_approver",
+  "sb_items",
+  "items",
+  "sb_totals",
+  "total_rate_amount",
+  "total_discount_amount",
+  "overall_discount_percentage",
+  "cb_totals",
+  "tax_amount",
+  "final_amount",
+  "sb_terms",
+  "terms_and_conditions",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "PROP-.YYYY.-.#####.",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Series",
+   "options": "PROP-.YYYY.-.#####."
+  },
+  {
+   "default": "V1",
+   "fieldname": "proposal_version",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Proposal Version",
+   "reqd": 1
+  },
+  {
+   "fieldname": "opportunity",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Opportunity",
+   "options": "Opportunity",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "agency",
+   "fieldtype": "Link",
+   "label": "Agency",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "client",
+   "fieldtype": "Link",
+   "label": "Client",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "executive",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Executive",
+   "options": "Executive",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "proposal_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Proposal Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "valid_until",
+   "fieldtype": "Date",
+   "label": "Valid Until"
+  },
+  {
+   "fieldname": "media_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Media Type",
+   "options": "Ad Media Type Master"
+  },
+  {
+   "default": "INR",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "proposal_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Proposal Status",
+   "options": "Draft\nPending Approval\nApproved\nSent\nUnder Negotiation\nRevised\nFinalized\nAccepted\nRejected\nExpired"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_finalized",
+   "fieldtype": "Check",
+   "label": "Is Finalized / Locked"
+  },
+  {
+   "fieldname": "sb_approval",
+   "fieldtype": "Section Break",
+   "label": "Discount Approval Hierarchy"
+  },
+  {
+   "default": "None",
+   "fieldname": "approval_level_required",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Approval Level Required",
+   "options": "None\nBU Head\nBranch Head\nRegion Head\nCEO",
+   "read_only": 1
+  },
+  {
+   "fieldname": "current_approver",
+   "fieldtype": "Link",
+   "label": "Current Approver Role / User",
+   "options": "User"
+  },
+  {
+   "fieldname": "sb_items",
+   "fieldtype": "Section Break",
+   "label": "Proposal Properties & Line Items"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Line Items",
+   "options": "Ad Proposal Line Item"
+  },
+  {
+   "fieldname": "sb_totals",
+   "fieldtype": "Section Break",
+   "label": "Proposal Totals"
+  },
+  {
+   "fieldname": "total_rate_amount",
+   "fieldtype": "Currency",
+   "label": "Total Rate Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_discount_amount",
+   "fieldtype": "Currency",
+   "label": "Total Discount Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "overall_discount_percentage",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Overall Discount (%)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_totals",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tax_amount",
+   "fieldtype": "Currency",
+   "label": "Tax Amount"
+  },
+  {
+   "fieldname": "final_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Final Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_terms",
+   "fieldtype": "Section Break",
+   "label": "Terms & Notes"
+  },
+  {
+   "fieldname": "terms_and_conditions",
+   "fieldtype": "Text Editor",
+   "label": "Terms and Conditions"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Internal Notes"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-08-21 17:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "News CRM",
+ "name": "Ad Proposal",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "role": "Ad Sales Executive"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

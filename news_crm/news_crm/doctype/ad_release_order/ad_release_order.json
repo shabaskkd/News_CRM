@@ -1,0 +1,199 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2026-08-21 17:45:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "ro_number",
+  "ro_date",
+  "opportunity",
+  "proposal_reference",
+  "customer",
+  "agency",
+  "client",
+  "bill_to",
+  "cb_1",
+  "executive",
+  "sales_commission_percentage",
+  "start_date",
+  "end_date",
+  "total_ro_amount",
+  "agency_commission_percentage",
+  "client_commission_percentage",
+  "ro_status",
+  "sb_attach",
+  "payment_terms",
+  "ro_attachment"
+ ],
+ "fields": [
+  {
+   "default": "RO-.YYYY.-.#####.",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Series",
+   "options": "RO-.YYYY.-.#####."
+  },
+  {
+   "fieldname": "ro_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "RO Number / Ref",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ro_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "RO Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "opportunity",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Opportunity",
+   "options": "Opportunity",
+   "reqd": 1
+  },
+  {
+   "fieldname": "proposal_reference",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Proposal Reference",
+   "options": "Ad Proposal",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "agency",
+   "fieldtype": "Link",
+   "label": "Agency",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "client",
+   "fieldtype": "Link",
+   "label": "Client",
+   "options": "Customer"
+  },
+  {
+   "default": "Client",
+   "fieldname": "bill_to",
+   "fieldtype": "Select",
+   "label": "Bill To",
+   "options": "Agency\nClient",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "executive",
+   "fieldtype": "Link",
+   "label": "Executive",
+   "options": "Executive"
+  },
+  {
+   "fieldname": "sales_commission_percentage",
+   "fieldtype": "Percent",
+   "label": "Sales Exec Commission (%)"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Start Date"
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "End Date"
+  },
+  {
+   "fieldname": "total_ro_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total RO Amount",
+   "reqd": 1
+  },
+  {
+   "fieldname": "agency_commission_percentage",
+   "fieldtype": "Percent",
+   "label": "Agency Commission (%)"
+  },
+  {
+   "fieldname": "client_commission_percentage",
+   "fieldtype": "Percent",
+   "label": "Client Discount/Commission (%)"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "ro_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "RO Status",
+   "options": "Draft\nPending Verification\nVerified\nApproved\nRejected\nCancelled"
+  },
+  {
+   "fieldname": "sb_attach",
+   "fieldtype": "Section Break",
+   "label": "Terms & RO Document Attachment"
+  },
+  {
+   "fieldname": "payment_terms",
+   "fieldtype": "Small Text",
+   "label": "Payment Terms"
+  },
+  {
+   "fieldname": "ro_attachment",
+   "fieldtype": "Attach",
+   "label": "RO File Attachment"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-08-21 17:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "News CRM",
+ "name": "Ad Release Order",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "role": "Ad Sales Executive"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

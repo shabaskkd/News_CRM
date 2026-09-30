@@ -1,0 +1,1 @@
+# Ad Proposal Negotiation DocType

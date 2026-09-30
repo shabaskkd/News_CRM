@@ -1,0 +1,144 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2026-08-21 17:45:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "opportunity",
+  "proposal_version",
+  "negotiation_date",
+  "cb_1",
+  "previous_amount",
+  "customer_requested_amount",
+  "proposed_amount",
+  "discount_requested",
+  "discount_approved",
+  "internal_approval_status",
+  "sb_notes",
+  "negotiation_notes",
+  "next_action"
+ ],
+ "fields": [
+  {
+   "default": "NEG-.YYYY.-.#####.",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Series",
+   "options": "NEG-.YYYY.-.#####."
+  },
+  {
+   "fieldname": "opportunity",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Opportunity",
+   "options": "Opportunity",
+   "reqd": 1
+  },
+  {
+   "fieldname": "proposal_version",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Proposal Version Reference",
+   "options": "Ad Proposal",
+   "reqd": 1
+  },
+  {
+   "fieldname": "negotiation_date",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Negotiation Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "previous_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Previous Amount"
+  },
+  {
+   "fieldname": "customer_requested_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Customer Requested Amount"
+  },
+  {
+   "fieldname": "proposed_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Proposed Amount"
+  },
+  {
+   "fieldname": "discount_requested",
+   "fieldtype": "Percent",
+   "label": "Discount Requested (%)"
+  },
+  {
+   "fieldname": "discount_approved",
+   "fieldtype": "Percent",
+   "label": "Discount Approved (%)"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "internal_approval_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Internal Approval Status",
+   "options": "Pending\nApproved\nRejected"
+  },
+  {
+   "fieldname": "sb_notes",
+   "fieldtype": "Section Break",
+   "label": "Negotiation Details & Next Action"
+  },
+  {
+   "fieldname": "negotiation_notes",
+   "fieldtype": "Text Editor",
+   "label": "Negotiation Notes"
+  },
+  {
+   "fieldname": "next_action",
+   "fieldtype": "Small Text",
+   "label": "Next Action"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-08-21 17:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "News CRM",
+ "name": "Ad Proposal Negotiation",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "role": "Ad Sales Executive"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

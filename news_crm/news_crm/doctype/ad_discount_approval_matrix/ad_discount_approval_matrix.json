@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "issingle": 1,
+ "creation": "2026-08-21 17:45:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "executive_max_discount",
+  "bu_head_max_discount",
+  "branch_head_max_discount",
+  "region_head_max_discount",
+  "ceo_max_discount"
+ ],
+ "fields": [
+  {
+   "default": "10",
+   "fieldname": "executive_max_discount",
+   "fieldtype": "Percent",
+   "label": "Executive Max Discount (%)",
+   "reqd": 1
+  },
+  {
+   "default": "20",
+   "fieldname": "bu_head_max_discount",
+   "fieldtype": "Percent",
+   "label": "Business Unit Head Max Discount (%)",
+   "reqd": 1
+  },
+  {
+   "default": "30",
+   "fieldname": "branch_head_max_discount",
+   "fieldtype": "Percent",
+   "label": "Branch Head Max Discount (%)",
+   "reqd": 1
+  },
+  {
+   "default": "40",
+   "fieldname": "region_head_max_discount",
+   "fieldtype": "Percent",
+   "label": "Region Head Max Discount (%)",
+   "reqd": 1
+  },
+  {
+   "default": "100",
+   "fieldname": "ceo_max_discount",
+   "fieldtype": "Percent",
+   "label": "CEO Max Discount (%)",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-08-21 17:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "News CRM",
+ "name": "Ad Discount Approval Matrix",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -208,6 +208,29 @@ def setup_crm_customizations():
 	for f in fields_to_hide:
 		make_property_setter("Opportunity", f, "hidden", 1, "Check", validate_fields_for_doctype=False)
 
+
+	# Seed initial masters if not present
+	media_types = ["Television", "Digital", "Event"]
+	for mt in media_types:
+		if not frappe.db.exists("Ad Media Type Master", mt):
+			doc = frappe.get_doc({"doctype": "Ad Media Type Master", "media_type_name": mt, "status": "Active"})
+			doc.insert(ignore_permissions=True)
+
+	outcomes = [
+		{"outcome_name": "Cold", "default_stage": "Cold"},
+		{"outcome_name": "Warm", "default_stage": "Warm"},
+		{"outcome_name": "Hot", "default_stage": "Hot"},
+		{"outcome_name": "Customer Not Interested", "default_stage": "Closed Lost"},
+		{"outcome_name": "Follow-up Required", "default_stage": "Warm"},
+		{"outcome_name": "Proposal Requested", "default_stage": "Hot"},
+		{"outcome_name": "Negotiation Started", "default_stage": "Warm"},
+		{"outcome_name": "RO Expected", "default_stage": "Hot"}
+	]
+	for o in outcomes:
+		if not frappe.db.exists("Ad Activity Outcome Master", o["outcome_name"]):
+			doc = frappe.get_doc({"doctype": "Ad Activity Outcome Master", **o})
+			doc.insert(ignore_permissions=True)
+
 def setup_opportunity_customizations():
 	"""Alias for setup_crm_customizations"""
 	setup_crm_customizations()
