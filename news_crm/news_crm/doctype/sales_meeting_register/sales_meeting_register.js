@@ -1,0 +1,73 @@
+// Copyright (c) 2026, shabas and contributors
+// For license information, please see license.txt
+
+frappe.ui.form.on('Sales Meeting Register', {
+    refresh: function(frm) {
+        if (frm.doc.opportunity) {
+            frm.add_custom_button(__('<- Back to Opportunity'), function() {
+                frappe.set_route('Form', 'Opportunity', frm.doc.opportunity);
+            }).addClass('btn-primary');
+        }
+    },
+    opportunity: function(frm) {
+        if (frm.doc.opportunity) {
+            frappe.db.get_doc('Opportunity', frm.doc.opportunity).then(opp => {
+                if (opp.customer) frm.set_value('customer', opp.customer);
+                else if (opp.party_name) frm.set_value('customer', opp.party_name);
+
+                if (opp.executive) frm.set_value('executive', opp.executive);
+                if (opp.company) frm.set_value('company', opp.company);
+            });
+        }
+    },
+    executive: function(frm) {
+        if (frm.doc.executive) {
+            frappe.db.get_value('Executive', frm.doc.executive, 'employee').then(r => {
+                if (r && r.message && r.message.employee) {
+                    frm.set_value('employee', r.message.employee);
+                }
+            });
+        }
+    },
+    starting_km: function(frm) {
+        calculate_distance(frm);
+    },
+    ending_km: function(frm) {
+        calculate_distance(frm);
+    },
+    travel_type: function(frm) {
+        if (frm.doc.travel_type === 'BIKE') {
+            frm.set_value('km_charge', 5.0);
+        } else {
+            frm.set_value('km_charge', 10.0);
+        }
+    },
+    starting_date_and_time: function(frm) {
+        calculate_hours(frm);
+    },
+    ending_date_and_time: function(frm) {
+        calculate_hours(frm);
+    }
+});
+
+function calculate_distance(frm) {
+    if (frm.doc.starting_km != null && frm.doc.ending_km != null) {
+        let start = flt(frm.doc.starting_km);
+        let end = flt(frm.doc.ending_km);
+        if (end >= start) {
+            frm.set_value('total_distance', end - start);
+        }
+    }
+}
+
+function calculate_hours(frm) {
+    if (frm.doc.starting_date_and_time && frm.doc.ending_date_and_time) {
+        let start = new Date(frm.doc.starting_date_and_time);
+        let end = new Date(frm.doc.ending_date_and_time);
+        if (end >= start) {
+            let diff_ms = end - start;
+            let hours = (diff_ms / (1000 * 60 * 60)).toFixed(2);
+            frm.set_value('total_hours', flt(hours));
+        }
+    }
+}

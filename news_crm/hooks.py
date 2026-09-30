@@ -25,6 +25,11 @@ doc_events = {
 		"before_validate": [
 			"news_crm.news_crm.customer_validation.validate_opportunity"
 		]
+	},
+	"Customer": {
+		"validate": [
+			"news_crm.news_crm.customer_validation.validate_customer"
+		]
 	}
 }
 

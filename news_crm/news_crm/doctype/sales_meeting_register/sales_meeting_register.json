@@ -1,0 +1,234 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-04-30 12:52:07.745051",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_g3ki",
+  "opportunity",
+  "customer",
+  "executive",
+  "company",
+  "column_break_nkaa",
+  "activity_type",
+  "activity_datetime",
+  "outcome",
+  "next_follow_up_date",
+  "section_break_notes",
+  "notes",
+  "section_break_travel",
+  "employee",
+  "travel_type",
+  "km_charge",
+  "starting_km",
+  "ending_km",
+  "total_distance",
+  "column_break_travel2",
+  "departure_location",
+  "destination_location",
+  "starting_date_and_time",
+  "ending_date_and_time",
+  "total_hours",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_g3ki",
+   "fieldtype": "Section Break",
+   "label": "Meeting Information"
+  },
+  {
+   "fieldname": "opportunity",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Opportunity",
+   "options": "Opportunity",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "executive",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Executive",
+   "options": "Executive",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "column_break_nkaa",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Call",
+   "fieldname": "activity_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Activity Type",
+   "options": "Offline Meeting\nOnline Meeting\nCall\nMessage",
+   "reqd": 1
+  },
+  {
+   "default": "Now",
+   "fieldname": "activity_datetime",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Activity Date & Time",
+   "reqd": 1
+  },
+  {
+   "fieldname": "outcome",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Outcome",
+   "options": "Ad Activity Outcome Master"
+  },
+  {
+   "fieldname": "next_follow_up_date",
+   "fieldtype": "Date",
+   "label": "Next Follow Up Date"
+  },
+  {
+   "fieldname": "section_break_notes",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Meeting Notes"
+  },
+  {
+   "depends_on": "eval:doc.activity_type=='Offline Meeting'",
+   "fieldname": "section_break_travel",
+   "fieldtype": "Section Break",
+   "label": "Travel & Trip Details"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "read_only": 1
+  },
+  {
+   "fieldname": "travel_type",
+   "fieldtype": "Select",
+   "label": "Travel Type",
+   "options": "CAR\nBIKE"
+  },
+  {
+   "fieldname": "km_charge",
+   "fieldtype": "Float",
+   "label": "K.M Charge",
+   "read_only": 1
+  },
+  {
+   "fieldname": "starting_km",
+   "fieldtype": "Float",
+   "label": "Starting K.M"
+  },
+  {
+   "fieldname": "ending_km",
+   "fieldtype": "Float",
+   "label": "Ending K.M"
+  },
+  {
+   "fieldname": "total_distance",
+   "fieldtype": "Float",
+   "label": "Total Distance"
+  },
+  {
+   "fieldname": "column_break_travel2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "departure_location",
+   "fieldtype": "Link",
+   "label": "Departure Location",
+   "options": "Location"
+  },
+  {
+   "fieldname": "destination_location",
+   "fieldtype": "Link",
+   "label": "Destination Location",
+   "options": "Location"
+  },
+  {
+   "fieldname": "starting_date_and_time",
+   "fieldtype": "Datetime",
+   "label": "Starting Date and Time"
+  },
+  {
+   "fieldname": "ending_date_and_time",
+   "fieldtype": "Datetime",
+   "label": "Ending Date and Time"
+  },
+  {
+   "fieldname": "total_hours",
+   "fieldtype": "Float",
+   "label": "Total Hours",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Sales Meeting Register",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "label": "Sales Meeting Register",
+ "links": [],
+ "modified": "2026-08-22 14:58:30.000000",
+ "modified_by": "Administrator",
+ "module": "News CRM",
+ "name": "Sales Meeting Register",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

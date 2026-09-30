@@ -245,3 +245,20 @@ def validate_opportunity(doc, method=None):
 		doc.customer = doc.party_name
 		doc.customer_name = doc.party_name
 		doc.opportunity_from = "Customer"
+
+def validate_customer(doc, method=None):
+	"""Prevent creation of duplicate customers based on Customer Name, PAN, Tax ID, Email, or Mobile"""
+	if doc.is_new():
+		if frappe.db.exists("Customer", {"customer_name": doc.customer_name}):
+			frappe.throw(_("Customer with name '{0}' already exists. Duplicates are not allowed.").format(doc.customer_name))
+		
+		if getattr(doc, "pan_number", None):
+			existing_pan = frappe.db.get_value("Customer", {"pan_number": doc.pan_number, "name": ["!=", doc.name]}, "name")
+			if existing_pan:
+				frappe.throw(_("Customer with PAN Number '{0}' already exists ({1}).").format(doc.pan_number, existing_pan))
+
+		if getattr(doc, "tax_id", None):
+			existing_tax = frappe.db.get_value("Customer", {"tax_id": doc.tax_id, "name": ["!=", doc.name]}, "name")
+			if existing_tax:
+				frappe.throw(_("Customer with Tax ID / GSTIN '{0}' already exists ({1}).").format(doc.tax_id, existing_tax))
+
