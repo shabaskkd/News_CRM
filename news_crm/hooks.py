@@ -12,3 +12,28 @@ app_license = "mit"
 # app_include_css = "/assets/news_crm/css/news_crm.css"
 # app_include_js = "/assets/news_crm/js/news_crm.js"
 
+# DocType JS
+# ----------
+doctype_js = {
+	"Opportunity": "public/js/opportunity.js"
+}
+
+# Document Events
+# ---------------
+doc_events = {
+	"Opportunity": {
+		"before_validate": [
+			"news_crm.news_crm.customer_validation.validate_opportunity"
+		]
+	}
+}
+
+# Dashboards Override
+# -------------------
+override_doctype_dashboards = {
+	"Opportunity": "news_crm.news_crm.opportunity_dashboard.get_data"
+}
+
+# Migration Hooks
+# ---------------
+after_migrate = "news_crm.news_crm.customer_validation.setup_crm_customizations"

@@ -1,0 +1,22 @@
+{
+ "creation": "2026-08-21 17:45:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-08-21 17:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "News CRM",
+ "name": "opportunity-workspace",
+ "owner": "Administrator",
+ "page_name": "opportunity-workspace",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Ad Sales Executive"
+  }
+ ],
+ "standard": "Yes",
+ "title": "Opportunity 360 Workspace"
+}
