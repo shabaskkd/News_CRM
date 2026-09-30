@@ -1,0 +1,16 @@
+[project]
+name = "news_crm"
+authors = [
+    { name = "shabas", email = "shabaseravannur3@gmail.com"}
+]
+description = "News CRM for Media and Broadcast Industry"
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version"]
+dependencies = [
+    # "frappe~=16.0.0" # Installed and managed by bench.
+]
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"

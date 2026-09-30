@@ -1,0 +1,425 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:marketing_client_name",
+ "creation": "2026-09-30 16:00:00.000000",
+ "description": "Marketing Campaigns & Direct Clients",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_overview",
+  "section_primary_details",
+  "marketing_client_name",
+  "category",
+  "status",
+  "tax_id",
+  "column_break_contact",
+  "contact_person",
+  "email",
+  "phone",
+  "mobile_no",
+  "website",
+  "tab_address",
+  "section_address",
+  "address_line_1",
+  "address_line_2",
+  "address_line_3",
+  "city",
+  "column_break_location",
+  "state",
+  "country",
+  "pincode",
+  "tab_india_compliance",
+  "section_india_gst",
+  "gstin",
+  "pan",
+  "column_break_india",
+  "gst_category",
+  "place_of_supply",
+  "tab_zatca",
+  "section_zatca_tax",
+  "zatca_tax_id",
+  "zatca_buyer_id_type",
+  "zatca_buyer_id",
+  "customer_name_in_arabic",
+  "column_break_zatca",
+  "building_number",
+  "additional_street_name",
+  "district",
+  "zatca_postal_code",
+  "zatca_invoice_type",
+  "tab_uae_einvoice",
+  "section_uae_tax",
+  "trn",
+  "emirate",
+  "trade_license_number",
+  "column_break_uae",
+  "vat_category",
+  "legal_registration_type",
+  "peppol_id",
+  "is_b2c_customer"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_overview",
+   "fieldtype": "Tab Break",
+   "label": "Overview"
+  },
+  {
+   "fieldname": "section_primary_details",
+   "fieldtype": "Section Break",
+   "label": "Primary Details"
+  },
+  {
+   "fieldname": "marketing_client_name",
+   "fieldtype": "Data",
+   "label": "Marketing Client Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_global_search": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "label": "Category",
+   "options": "\nCorporate\nRetail\nGovernment\nFMCG\nReal Estate\nAutomotive\nMedia\nEducation\nPharma\nOther",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nInactive",
+   "default": "Active",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "tax_id",
+   "fieldtype": "Data",
+   "label": "Tax ID / Registration Number"
+  },
+  {
+   "fieldname": "column_break_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_person",
+   "fieldtype": "Data",
+   "label": "Contact Person"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "options": "Email",
+   "label": "Email Address"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone Number"
+  },
+  {
+   "fieldname": "mobile_no",
+   "fieldtype": "Data",
+   "label": "Mobile Number"
+  },
+  {
+   "fieldname": "website",
+   "fieldtype": "Data",
+   "label": "Website"
+  },
+  {
+   "fieldname": "tab_address",
+   "fieldtype": "Tab Break",
+   "label": "Address & Location"
+  },
+  {
+   "fieldname": "section_address",
+   "fieldtype": "Section Break",
+   "label": "Address Details"
+  },
+  {
+   "fieldname": "address_line_1",
+   "fieldtype": "Data",
+   "label": "Address Line 1"
+  },
+  {
+   "fieldname": "address_line_2",
+   "fieldtype": "Data",
+   "label": "Address Line 2"
+  },
+  {
+   "fieldname": "address_line_3",
+   "fieldtype": "Data",
+   "label": "Address Line 3 (Area / Landmark)"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_location",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Data",
+   "label": "State / Province / Emirate",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "options": "Country",
+   "label": "Country",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "pincode",
+   "fieldtype": "Data",
+   "label": "Postal / PIN / ZIP Code"
+  },
+  {
+   "fieldname": "tab_india_compliance",
+   "fieldtype": "Tab Break",
+   "label": "India Compliance"
+  },
+  {
+   "fieldname": "section_india_gst",
+   "fieldtype": "Section Break",
+   "label": "GST & Direct Tax (India)"
+  },
+  {
+   "fieldname": "gstin",
+   "fieldtype": "Data",
+   "label": "GSTIN / UIN",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "pan",
+   "fieldtype": "Data",
+   "label": "PAN (Permanent Account Number)"
+  },
+  {
+   "fieldname": "column_break_india",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gst_category",
+   "fieldtype": "Select",
+   "label": "GST Category",
+   "options": "\nRegistered Regular\nUnregistered\nOverseas\nSEZ\nDeemed Export\nComposition\nConsumer\nUIN"
+  },
+  {
+   "fieldname": "place_of_supply",
+   "fieldtype": "Data",
+   "label": "Place of Supply / State Code"
+  },
+  {
+   "fieldname": "tab_zatca",
+   "fieldtype": "Tab Break",
+   "label": "Saudi Arabia (ZATCA)"
+  },
+  {
+   "fieldname": "section_zatca_tax",
+   "fieldtype": "Section Break",
+   "label": "ZATCA E-Invoicing Phase 2 (KSA)"
+  },
+  {
+   "fieldname": "zatca_tax_id",
+   "fieldtype": "Data",
+   "label": "ZATCA VAT Registration Number (15 digits)"
+  },
+  {
+   "fieldname": "zatca_buyer_id_type",
+   "fieldtype": "Select",
+   "label": "Buyer Identification Type",
+   "options": "\nCRN\nMOMRA\nMLSD\n700 Number\nSAGIA\nPASSPORT\nNAT\nTIN\nOther"
+  },
+  {
+   "fieldname": "zatca_buyer_id",
+   "fieldtype": "Data",
+   "label": "Buyer ID Number"
+  },
+  {
+   "fieldname": "customer_name_in_arabic",
+   "fieldtype": "Data",
+   "label": "Name in Arabic"
+  },
+  {
+   "fieldname": "column_break_zatca",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "building_number",
+   "fieldtype": "Data",
+   "label": "Building Number (4 digits)"
+  },
+  {
+   "fieldname": "additional_street_name",
+   "fieldtype": "Data",
+   "label": "Additional Street Name / Secondary No"
+  },
+  {
+   "fieldname": "district",
+   "fieldtype": "Data",
+   "label": "District / Neighborhood"
+  },
+  {
+   "fieldname": "zatca_postal_code",
+   "fieldtype": "Data",
+   "label": "Postal Code (5 digits)"
+  },
+  {
+   "fieldname": "zatca_invoice_type",
+   "fieldtype": "Select",
+   "label": "ZATCA Invoice Type",
+   "options": "\nStandard (B2B)\nSimplified (B2C)\nBoth"
+  },
+  {
+   "fieldname": "tab_uae_einvoice",
+   "fieldtype": "Tab Break",
+   "label": "UAE / Dubai E-Invoice"
+  },
+  {
+   "fieldname": "section_uae_tax",
+   "fieldtype": "Section Break",
+   "label": "UAE Federal Tax Authority & Dubai E-Invoice"
+  },
+  {
+   "fieldname": "trn",
+   "fieldtype": "Data",
+   "label": "TRN (Tax Registration Number - 15 digits)"
+  },
+  {
+   "fieldname": "emirate",
+   "fieldtype": "Select",
+   "label": "Emirate",
+   "options": "\nDubai\nAbu Dhabi\nSharjah\nAjman\nUmm Al Quwain\nRas Al Khaimah\nFujairah"
+  },
+  {
+   "fieldname": "trade_license_number",
+   "fieldtype": "Data",
+   "label": "Trade License Number"
+  },
+  {
+   "fieldname": "column_break_uae",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "vat_category",
+   "fieldtype": "Select",
+   "label": "VAT Category",
+   "options": "\nStandard Rated (5%)\nZero Rated (0%)\nExempt\nReverse Charge / Out of Scope"
+  },
+  {
+   "fieldname": "legal_registration_type",
+   "fieldtype": "Select",
+   "label": "Legal Registration Type",
+   "options": "\nCRN\nCommercial License\nTax Identification\nPassport\nOther"
+  },
+  {
+   "fieldname": "peppol_id",
+   "fieldtype": "Data",
+   "label": "Peppol Participant ID"
+  },
+  {
+   "fieldname": "is_b2c_customer",
+   "fieldtype": "Check",
+   "label": "Is B2C Customer"
+  }
+ ],
+ "icon": "octicon octicon-broadcast",
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-09-30 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "News CRM",
+ "name": "Client",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 1,
+   "export": 0,
+   "print": 1,
+   "email": 1,
+   "share": 0
+  },
+  {
+   "role": "Desk User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "report": 0,
+   "export": 0,
+   "print": 0,
+   "email": 0,
+   "share": 0
+  }
+ ],
+ "quick_entry": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
