@@ -8,6 +8,7 @@
   "section_break_cost_heads",
   "fuel_expense_cost_head",
   "bata_cost_head",
+  "default_batta_policy",
   "column_break_accounts",
   "default_payable_account",
   "default_cost_center",
@@ -36,6 +37,13 @@
    "label": "Cost Head for Bata",
    "options": "Cost Head",
    "description": "Cost head mapped to bata/allowance accounts for Sales Meeting Register JV"
+  },
+  {
+   "fieldname": "default_batta_policy",
+   "fieldtype": "Link",
+   "label": "Default Batta Policy",
+   "options": "Batta Policy",
+   "description": "Batta Policy used to calculate daily allowance / food allowance"
   },
   {
    "fieldname": "column_break_accounts",
@@ -88,7 +96,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-10-01 17:40:00.000000",
+ "modified": "2026-10-01 17:55:00.000000",
  "modified_by": "Administrator",
  "module": "News CRM",
  "name": "CRM Account Setting",

@@ -46,20 +46,28 @@ frappe.ui.form.on('Sales Meeting Register', {
             frm.set_value('customer', frm.doc.agency);
         }
     },
+    activity_type: function(frm) {
+        if (frm.doc.activity_type === 'Offline Meeting') {
+            calculate_meeting_bata(frm);
+        }
+    },
     executive: function(frm) {
         if (frm.doc.executive) {
             frappe.db.get_value('Executive', frm.doc.executive, 'employee').then(r => {
                 if (r && r.message && r.message.employee) {
                     frm.set_value('employee', r.message.employee);
+                    calculate_meeting_bata(frm);
                 }
             });
         }
     },
     starting_km: function(frm) {
         calculate_distance(frm);
+        calculate_meeting_bata(frm);
     },
     ending_km: function(frm) {
         calculate_distance(frm);
+        calculate_meeting_bata(frm);
     },
     travel_type: function(frm) {
         if (!frm.doc.travel_type) return;
@@ -84,9 +92,11 @@ frappe.ui.form.on('Sales Meeting Register', {
     },
     starting_date_and_time: function(frm) {
         calculate_hours(frm);
+        calculate_meeting_bata(frm);
     },
     ending_date_and_time: function(frm) {
         calculate_hours(frm);
+        calculate_meeting_bata(frm);
     }
 });
 
@@ -110,4 +120,29 @@ function calculate_hours(frm) {
             frm.set_value('total_hours', flt(hours));
         }
     }
+}
+
+function calculate_meeting_bata(frm) {
+    if (frm.doc.activity_type !== 'Offline Meeting') {
+        return;
+    }
+    // Only calculate if we have executive or dates or distance
+    if (!frm.doc.executive && !frm.doc.starting_date_and_time) {
+        return;
+    }
+    frappe.call({
+        method: 'news_crm.news_crm.doctype.sales_meeting_register.sales_meeting_register.calculate_sales_meeting_batta',
+        args: {
+            executive: frm.doc.executive,
+            starting_date_and_time: frm.doc.starting_date_and_time,
+            ending_date_and_time: frm.doc.ending_date_and_time,
+            total_distance: frm.doc.total_distance || 0,
+            total_hours: frm.doc.total_hours || 0
+        },
+        callback: function(r) {
+            if (r.message && r.message.bata !== undefined) {
+                frm.set_value('bata', r.message.bata);
+            }
+        }
+    });
 }
