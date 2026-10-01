@@ -3,6 +3,9 @@
 
 frappe.ui.form.on('Sales Meeting Register', {
     refresh: function(frm) {
+        if (frm.doc.docstatus === 1) {
+            frm.set_read_only();
+        }
         if (frm.doc.opportunity) {
             frm.add_custom_button(__('<- Back to Opportunity'), function() {
                 frappe.set_route('Form', 'Opportunity', frm.doc.opportunity);
@@ -12,12 +15,35 @@ frappe.ui.form.on('Sales Meeting Register', {
     opportunity: function(frm) {
         if (frm.doc.opportunity) {
             frappe.db.get_doc('Opportunity', frm.doc.opportunity).then(opp => {
+                if (opp.party_type) frm.set_value('party_type', opp.party_type);
+                if (opp.marketing_client) frm.set_value('client', opp.marketing_client);
+                if (opp.marketing_agency) frm.set_value('agency', opp.marketing_agency);
                 if (opp.customer) frm.set_value('customer', opp.customer);
                 else if (opp.party_name) frm.set_value('customer', opp.party_name);
 
                 if (opp.executive) frm.set_value('executive', opp.executive);
                 if (opp.company) frm.set_value('company', opp.company);
+
+                // Copy media_types from opportunity if any
+                if (opp.media_types && opp.media_types.length) {
+                    frm.clear_table('media_types');
+                    opp.media_types.forEach(m => {
+                        let row = frm.add_child('media_types');
+                        row.media_type = m.media_type;
+                    });
+                    frm.refresh_field('media_types');
+                }
             });
+        }
+    },
+    client: function(frm) {
+        if (frm.doc.party_type === 'Client' && frm.doc.client) {
+            frm.set_value('customer', frm.doc.client);
+        }
+    },
+    agency: function(frm) {
+        if (frm.doc.party_type === 'Agency' && frm.doc.agency) {
+            frm.set_value('customer', frm.doc.agency);
         }
     },
     executive: function(frm) {
@@ -36,11 +62,25 @@ frappe.ui.form.on('Sales Meeting Register', {
         calculate_distance(frm);
     },
     travel_type: function(frm) {
-        if (frm.doc.travel_type === 'BIKE') {
-            frm.set_value('km_charge', 5.0);
-        } else {
-            frm.set_value('km_charge', 10.0);
-        }
+        if (!frm.doc.travel_type) return;
+        frappe.db.get_doc('CRM Account Setting').then(settings => {
+            let matched_rate = null;
+            if (settings && settings.travel_type_rates && settings.travel_type_rates.length) {
+                let r = settings.travel_type_rates.find(row => row.travel_type === frm.doc.travel_type);
+                if (r && flt(r.amount) > 0) {
+                    matched_rate = flt(r.amount);
+                }
+            }
+            if (matched_rate == null && settings && settings.travel_type === frm.doc.travel_type && flt(settings.amount) > 0) {
+                matched_rate = flt(settings.amount);
+            }
+            if (matched_rate == null) {
+                matched_rate = (frm.doc.travel_type === 'BIKE') ? 5.0 : 10.0;
+            }
+            frm.set_value('km_charge', matched_rate);
+        }).catch(() => {
+            frm.set_value('km_charge', (frm.doc.travel_type === 'BIKE') ? 5.0 : 10.0);
+        });
     },
     starting_date_and_time: function(frm) {
         calculate_hours(frm);
