@@ -170,9 +170,9 @@
   },
   {
    "fieldname": "travel_type",
-   "fieldtype": "Select",
+   "fieldtype": "Link",
    "label": "Travel Type",
-   "options": "CAR\nBIKE"
+   "options": "CRM Travel Type"
   },
   {
    "fieldname": "km_charge",

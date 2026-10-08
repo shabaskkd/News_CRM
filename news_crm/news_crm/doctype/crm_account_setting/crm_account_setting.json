@@ -7,11 +7,8 @@
  "field_order": [
   "section_break_cost_heads",
   "fuel_expense_cost_head",
+  "column_break_cost_heads",
   "bata_cost_head",
-  "default_batta_policy",
-  "column_break_accounts",
-  "default_payable_account",
-  "default_cost_center",
   "section_break_employee_ledgers",
   "employee_expense_ledgers",
   "section_break_travel",
@@ -34,36 +31,15 @@
    "options": "Cost Head"
   },
   {
+   "fieldname": "column_break_cost_heads",
+   "fieldtype": "Column Break"
+  },
+  {
    "description": "Cost head mapped to bata/allowance accounts for Sales Meeting Register JV",
    "fieldname": "bata_cost_head",
    "fieldtype": "Link",
    "label": "Cost Head for Bata",
    "options": "Cost Head"
-  },
-  {
-   "description": "Batta Policy used to calculate daily allowance / food allowance",
-   "fieldname": "default_batta_policy",
-   "fieldtype": "Link",
-   "label": "Default Batta Policy",
-   "options": "Batta Policy"
-  },
-  {
-   "fieldname": "column_break_accounts",
-   "fieldtype": "Column Break"
-  },
-  {
-   "description": "Fallback payable account if not configured in Company or Employee Expense Ledgers",
-   "fieldname": "default_payable_account",
-   "fieldtype": "Link",
-   "label": "Default Payable Account (Fallback)",
-   "options": "Account"
-  },
-  {
-   "description": "Fallback cost center if employee/company has no cost center",
-   "fieldname": "default_cost_center",
-   "fieldtype": "Link",
-   "label": "Default Cost Center (Fallback)",
-   "options": "Cost Center"
   },
   {
    "fieldname": "section_break_employee_ledgers",
@@ -83,11 +59,11 @@
    "label": "Travel Type & Amount Settings"
   },
   {
-   "description": "Default travel type",
+   "description": "Default travel type master",
    "fieldname": "travel_type",
-   "fieldtype": "Select",
-   "label": "Travel Type",
-   "options": "CAR\nBIKE"
+   "fieldtype": "Link",
+   "label": "Default Travel Type",
+   "options": "CRM Travel Type"
   },
   {
    "description": "Default amount per KM",
@@ -110,7 +86,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-10-01 18:25:00.000000",
+ "modified": "2026-10-08 14:02:00.000000",
  "modified_by": "Administrator",
  "module": "News CRM",
  "name": "CRM Account Setting",

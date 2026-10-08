@@ -187,14 +187,10 @@ class SalesMeetingRegister(Document):
 		crm_setting = None
 		fuel_cost_head = None
 		bata_cost_head = None
-		setting_payable_account = None
-		setting_cost_center = None
 		if frappe.db.exists("DocType", "CRM Account Setting"):
 			crm_setting = frappe.get_single("CRM Account Setting")
 			fuel_cost_head = getattr(crm_setting, "fuel_expense_cost_head", None)
 			bata_cost_head = getattr(crm_setting, "bata_cost_head", None)
-			setting_payable_account = getattr(crm_setting, "default_payable_account", None)
-			setting_cost_center = getattr(crm_setting, "default_cost_center", None)
 
 		# Resolve KM Rate from CRM Account Setting if not already on doc
 		rate = flt(self.km_charge)
@@ -217,9 +213,9 @@ class SalesMeetingRegister(Document):
 		if total_claim <= 0:
 			return
 
-		# Cost center resolution
-		cost_center = setting_cost_center
-		if not cost_center and self.employee:
+		# Cost center resolution: Employee cost center -> Company cost center
+		cost_center = None
+		if self.employee:
 			cost_center = frappe.db.get_value("Employee", self.employee, "cost_center")
 		if not cost_center:
 			cost_center = frappe.db.get_value("Company", company, "cost_center")
@@ -259,9 +255,9 @@ class SalesMeetingRegister(Document):
 			if staff_acc:
 				payable_account = staff_acc[0].name
 
-		# 3. Fallback to setting default or Company default payable account
+		# 3. Fallback to Company default payable account
 		if not payable_account:
-			payable_account = setting_payable_account or frappe.db.get_value("Company", company, "default_payable_account")
+			payable_account = frappe.db.get_value("Company", company, "default_payable_account")
 		if not payable_account:
 			payable_account = frappe.db.get_value("Account", {"company": company, "account_type": "Payable", "is_group": 0}, "name")
 
@@ -402,10 +398,6 @@ def calculate_sales_meeting_batta(executive=None, starting_date_and_time=None, e
 			{"designation": designation, "parenttype": "Batta Policy"},
 			"parent"
 		)
-
-	# Fallback to CRM Account Setting default_batta_policy or first active Batta Policy
-	if not batta_policy_name and frappe.db.exists("DocType", "CRM Account Setting"):
-		batta_policy_name = frappe.db.get_single_value("CRM Account Setting", "default_batta_policy")
 
 	if not batta_policy_name:
 		batta_policy_name = frappe.db.get_value("Batta Policy", {}, "name")
