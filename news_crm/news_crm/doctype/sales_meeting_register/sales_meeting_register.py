@@ -224,8 +224,44 @@ class SalesMeetingRegister(Document):
 		if not cost_center:
 			cost_center = frappe.db.get_value("Company", company, "cost_center")
 
-		# Payable account resolution
-		payable_account = setting_payable_account or frappe.db.get_value("Company", company, "default_payable_account")
+		# Payable account resolution:
+		# 1. Check CRM Account Setting company employee expense ledger child table
+		payable_account = None
+		if crm_setting:
+			employee_ledgers = getattr(crm_setting, "employee_expense_ledgers", None) or getattr(crm_setting, "employee_ledgers", None)
+			if employee_ledgers:
+				for row in employee_ledgers:
+					if row.company == company and row.payable_account:
+						payable_account = row.payable_account
+						break
+
+		# 2. If not in child table, check if Staff Payable account exists for the company
+		if not payable_account:
+			staff_acc = frappe.db.sql("""
+				SELECT name FROM `tabAccount`
+				WHERE company = %s
+				  AND is_group = 0
+				  AND (
+				      name LIKE 'Staff Payable%%'
+				      OR name LIKE 'Staff Payables%%'
+				      OR name LIKE 'Employee Payable%%'
+				      OR name LIKE 'Expense Claim Payable%%'
+				      OR account_name IN ('Staff Payable', 'Staff Payables', 'Employee Payable')
+				  )
+				ORDER BY
+				  CASE
+				      WHEN name LIKE 'Staff Payable - %%' THEN 1
+				      WHEN name LIKE 'Staff Payable%%' THEN 2
+				      ELSE 3
+				  END
+				LIMIT 1
+			""", (company,), as_dict=True)
+			if staff_acc:
+				payable_account = staff_acc[0].name
+
+		# 3. Fallback to setting default or Company default payable account
+		if not payable_account:
+			payable_account = setting_payable_account or frappe.db.get_value("Company", company, "default_payable_account")
 		if not payable_account:
 			payable_account = frappe.db.get_value("Account", {"company": company, "account_type": "Payable", "is_group": 0}, "name")
 
