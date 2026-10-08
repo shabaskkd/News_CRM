@@ -7,6 +7,48 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, flt, get_datetime, getdate, nowdate
 
+def is_company_eligible_for_travel_claim(company):
+	"""Check if the company is configured and enabled for Travel & Bata Claims in CRM Account Setting"""
+	if not company or not frappe.db.exists("DocType", "CRM Account Setting"):
+		return False
+	crm_setting = frappe.get_single("CRM Account Setting")
+	ledgers = getattr(crm_setting, "employee_expense_ledgers", None) or getattr(crm_setting, "employee_ledgers", None) or []
+	for row in ledgers:
+		if row.company == company:
+			val = getattr(row, "enable_travel_claim", 1)
+			return bool(val if val is not None else 1)
+	return False
+
+def is_doc_eligible_for_travel_claim(doc_or_employee, company=None):
+	"""
+	Check if employee and company are eligible for Travel & Bata Claims:
+	- If employee is specified, employee's linked company must be configured and enabled.
+	- If company is specified, company must be configured and enabled.
+	- If either is not eligible, returns False.
+	"""
+	if hasattr(doc_or_employee, "get"):
+		employee = doc_or_employee.get("employee")
+		company = doc_or_employee.get("company") or company
+	elif isinstance(doc_or_employee, str):
+		employee = doc_or_employee
+	else:
+		employee = getattr(doc_or_employee, "employee", None)
+		company = getattr(doc_or_employee, "company", company)
+
+	emp_company = None
+	if employee:
+		emp_company = frappe.db.get_value("Employee", employee, "company")
+		if emp_company and not is_company_eligible_for_travel_claim(emp_company):
+			return False
+
+	if company and not is_company_eligible_for_travel_claim(company):
+		return False
+
+	if not emp_company and not company:
+		return False
+
+	return True
+
 class SalesMeetingRegister(Document):
 	def before_insert(self):
 		self.sync_party_and_customer()
@@ -72,6 +114,12 @@ class SalesMeetingRegister(Document):
 			if end >= start:
 				diff_seconds = (end - start).total_seconds()
 				self.total_hours = round(diff_seconds / 3600.0, 2)
+
+		# Verify if employee's company is eligible for Travel & Bata Claims
+		if not is_doc_eligible_for_travel_claim(self):
+			self.km_charge = 0.0
+			self.bata = 0.0
+			return
 
 		# 3. K.M Charge rate determination from CRM Account Setting
 		if not flt(self.km_charge):
@@ -182,6 +230,9 @@ class SalesMeetingRegister(Document):
 		company = self.company or frappe.db.get_single_value("Global Defaults", "default_company")
 		if not company:
 			company = frappe.db.get_value("Company", {}, "name")
+
+		if not is_doc_eligible_for_travel_claim(self, company):
+			return
 
 		# Read CRM Account Setting
 		crm_setting = None
@@ -345,7 +396,7 @@ class SalesMeetingRegister(Document):
 
 
 @frappe.whitelist()
-def calculate_sales_meeting_batta(executive=None, starting_date_and_time=None, ending_date_and_time=None, total_distance=0, total_hours=0):
+def calculate_sales_meeting_batta(executive=None, starting_date_and_time=None, ending_date_and_time=None, total_distance=0, total_hours=0, company=None):
 	"""
 	Calculates Bata for Sales Meeting Register:
 	- Condition: Always Inside Kerala
@@ -387,8 +438,19 @@ def calculate_sales_meeting_batta(executive=None, starting_date_and_time=None, e
 	if not employee and frappe.session.user != "Guest":
 		employee = frappe.db.get_value("Employee", {"user_id": frappe.session.user}, "name")
 
+	# Check company eligibility for Travel & Bata
+	if not is_doc_eligible_for_travel_claim(employee, company):
+		return {
+			"bata": 0.0,
+			"total_hours": total_hours,
+			"designation": None,
+			"policy": None,
+			"reason": "Employee or company is not eligible for Travel and Bata claims"
+		}
+
 	if employee:
 		designation = frappe.db.get_value("Employee", employee, "designation")
+
 
 	# 2. Find Batta Policy
 	batta_policy_name = None

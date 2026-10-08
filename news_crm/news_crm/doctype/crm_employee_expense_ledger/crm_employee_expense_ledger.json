@@ -7,7 +7,8 @@
  "engine": "InnoDB",
  "field_order": [
   "company",
-  "payable_account"
+  "payable_account",
+  "enable_travel_claim"
  ],
  "fields": [
   {
@@ -26,12 +27,20 @@
    "label": "Staff Payable Ledger",
    "options": "Account",
    "reqd": 1
+  },
+  {
+   "default": "1",
+   "description": "Allow travel expense (KM charge) and Bata allowance for employees of this company",
+   "fieldname": "enable_travel_claim",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enable Travel & Bata Claim"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-10-01 18:20:00.000000",
+ "modified": "2026-10-08 14:10:00.000000",
  "modified_by": "Administrator",
  "module": "News CRM",
  "name": "CRM Employee Expense Ledger",

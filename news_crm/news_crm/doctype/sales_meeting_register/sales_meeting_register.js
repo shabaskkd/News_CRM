@@ -36,6 +36,12 @@ frappe.ui.form.on('Sales Meeting Register', {
             });
         }
     },
+    company: function(frm) {
+        if (frm.doc.travel_type) {
+            frm.trigger('travel_type');
+        }
+        calculate_meeting_bata(frm);
+    },
     client: function(frm) {
         if (frm.doc.party_type === 'Client' && frm.doc.client) {
             frm.set_value('customer', frm.doc.client);
@@ -56,6 +62,9 @@ frappe.ui.form.on('Sales Meeting Register', {
             frappe.db.get_value('Executive', frm.doc.executive, 'employee').then(r => {
                 if (r && r.message && r.message.employee) {
                     frm.set_value('employee', r.message.employee);
+                    if (frm.doc.travel_type) {
+                        frm.trigger('travel_type');
+                    }
                     calculate_meeting_bata(frm);
                 }
             });
@@ -71,7 +80,12 @@ frappe.ui.form.on('Sales Meeting Register', {
     },
     travel_type: function(frm) {
         if (!frm.doc.travel_type) return;
-        frappe.db.get_doc('CRM Account Setting').then(settings => {
+        check_travel_claim_eligibility(frm, (is_eligible, settings) => {
+            if (!is_eligible) {
+                frm.set_value('km_charge', 0);
+                frm.set_value('bata', 0);
+                return;
+            }
             let matched_rate = null;
             if (settings && settings.travel_type_rates && settings.travel_type_rates.length) {
                 let r = settings.travel_type_rates.find(row => row.travel_type === frm.doc.travel_type);
@@ -86,8 +100,6 @@ frappe.ui.form.on('Sales Meeting Register', {
                 matched_rate = (frm.doc.travel_type === 'BIKE') ? 5.0 : 10.0;
             }
             frm.set_value('km_charge', matched_rate);
-        }).catch(() => {
-            frm.set_value('km_charge', (frm.doc.travel_type === 'BIKE') ? 5.0 : 10.0);
         });
     },
     starting_date_and_time: function(frm) {
@@ -99,6 +111,32 @@ frappe.ui.form.on('Sales Meeting Register', {
         calculate_meeting_bata(frm);
     }
 });
+
+function check_travel_claim_eligibility(frm, callback) {
+    let company = frm.doc.company;
+    if (frm.doc.employee) {
+        frappe.db.get_value('Employee', frm.doc.employee, 'company').then(r => {
+            let emp_company = (r && r.message && r.message.company) || company;
+            _verify_company_in_settings(emp_company, callback);
+        });
+    } else {
+        _verify_company_in_settings(company, callback);
+    }
+}
+
+function _verify_company_in_settings(company, callback) {
+    if (!company) {
+        callback(false, null);
+        return;
+    }
+    frappe.db.get_doc('CRM Account Setting').then(settings => {
+        let ledgers = (settings && settings.employee_expense_ledgers) || [];
+        let eligible = ledgers.some(r => r.company === company && (r.enable_travel_claim == null || r.enable_travel_claim === 1));
+        callback(eligible, settings);
+    }).catch(() => {
+        callback(false, null);
+    });
+}
 
 function calculate_distance(frm) {
     if (frm.doc.starting_km != null && frm.doc.ending_km != null) {
@@ -130,19 +168,26 @@ function calculate_meeting_bata(frm) {
     if (!frm.doc.executive && !frm.doc.starting_date_and_time) {
         return;
     }
-    frappe.call({
-        method: 'news_crm.news_crm.doctype.sales_meeting_register.sales_meeting_register.calculate_sales_meeting_batta',
-        args: {
-            executive: frm.doc.executive,
-            starting_date_and_time: frm.doc.starting_date_and_time,
-            ending_date_and_time: frm.doc.ending_date_and_time,
-            total_distance: frm.doc.total_distance || 0,
-            total_hours: frm.doc.total_hours || 0
-        },
-        callback: function(r) {
-            if (r.message && r.message.bata !== undefined) {
-                frm.set_value('bata', r.message.bata);
-            }
+    check_travel_claim_eligibility(frm, (is_eligible) => {
+        if (!is_eligible) {
+            frm.set_value('bata', 0);
+            frm.set_value('km_charge', 0);
+            return;
         }
+        frappe.call({
+            method: 'news_crm.news_crm.doctype.sales_meeting_register.sales_meeting_register.calculate_sales_meeting_batta',
+            args: {
+                executive: frm.doc.executive,
+                starting_date_and_time: frm.doc.starting_date_and_time,
+                ending_date_and_time: frm.doc.ending_date_and_time,
+                total_distance: frm.doc.total_distance || 0,
+                total_hours: frm.doc.total_hours || 0
+            },
+            callback: function(r) {
+                if (r.message && r.message.bata !== undefined) {
+                    frm.set_value('bata', r.message.bata);
+                }
+            }
+        });
     });
 }
