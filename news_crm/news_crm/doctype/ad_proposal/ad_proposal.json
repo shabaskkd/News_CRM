@@ -9,13 +9,16 @@
   "naming_series",
   "proposal_version",
   "opportunity",
-  "customer",
-  "agency",
+  "company",
+  "party_type",
   "client",
+  "agency",
+  "customer",
   "executive",
   "cb_1",
   "proposal_date",
   "valid_until",
+  "media_types",
   "media_type",
   "currency",
   "proposal_status",
@@ -34,7 +37,8 @@
   "final_amount",
   "sb_terms",
   "terms_and_conditions",
-  "notes"
+  "notes",
+  "amended_from"
  ],
  "fields": [
   {
@@ -51,7 +55,8 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Proposal Version",
-   "reqd": 1
+   "reqd": 1,
+   "read_only": 1
   },
   {
    "fieldname": "opportunity",
@@ -63,24 +68,48 @@
    "reqd": 1
   },
   {
-   "fieldname": "customer",
+   "fieldname": "company",
    "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Customer",
-   "options": "Customer",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "fetch_from": "opportunity.company"
+  },
+  {
+   "default": "Client",
+   "fieldname": "party_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Type",
+   "options": "Client\nAgency",
    "reqd": 1
   },
   {
-   "fieldname": "agency",
-   "fieldtype": "Link",
-   "label": "Agency",
-   "options": "Customer"
-  },
-  {
+   "depends_on": "eval:doc.party_type=='Client'",
    "fieldname": "client",
    "fieldtype": "Link",
-   "label": "Client",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Marketing Client",
+   "options": "Marketing Client"
+  },
+  {
+   "depends_on": "eval:doc.party_type=='Agency'",
+   "fieldname": "agency",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Marketing Agency",
+   "options": "Marketing Agency"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Customer",
    "options": "Customer"
   },
   {
@@ -108,11 +137,17 @@
    "label": "Valid Until"
   },
   {
-   "fieldname": "media_type",
-   "fieldtype": "Link",
+   "fieldname": "media_types",
+   "fieldtype": "Table MultiSelect",
    "in_list_view": 1,
-   "label": "Media Type",
-   "options": "Ad Media Type Master"
+   "label": "Media Types",
+   "options": "Ad Multi Media Type"
+  },
+  {
+   "fieldname": "media_type",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Media Type (Summary)"
   },
   {
    "default": "INR",
@@ -221,6 +256,15 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Internal Notes"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Ad Proposal",
+   "print_hide": 1,
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
@@ -242,16 +286,21 @@
    "report": 1,
    "role": "System Manager",
    "share": 1,
-   "write": 1
+   "write": 1,
+   "submit": 1,
+   "cancel": 1
   },
   {
    "create": 1,
    "read": 1,
    "write": 1,
-   "role": "Ad Sales Executive"
+   "role": "Ad Sales Executive",
+   "submit": 1,
+   "cancel": 1
   }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "is_submittable": 1
 }

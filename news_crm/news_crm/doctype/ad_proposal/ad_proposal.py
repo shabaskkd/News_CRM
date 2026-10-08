@@ -3,7 +3,27 @@ from frappe import _
 from frappe.model.document import Document
 
 class AdProposal(Document):
+	def before_insert(self):
+		self.set_proposal_version()
+		self.sync_party_and_media_types()
+
+	def set_proposal_version(self):
+		if self.opportunity:
+			existing_count = frappe.db.count("Ad Proposal", {
+				"opportunity": self.opportunity,
+				"name": ["!=", self.name or ""]
+			})
+			self.proposal_version = f"V{existing_count + 1}"
+		elif not self.proposal_version:
+			self.proposal_version = "V1"
+
+	def after_insert(self):
+		self.update_opportunity_stage()
+
 	def validate(self):
+		if not self.proposal_version:
+			self.set_proposal_version()
+		self.sync_party_and_media_types()
 		if self.is_finalized and not self.is_new():
 			# Verify if document is locked
 			old_doc = self.get_doc_before_save()
@@ -14,6 +34,44 @@ class AdProposal(Document):
 		self.calculate_totals()
 		self.evaluate_discount_approval()
 		self.update_opportunity_stage()
+
+	def on_submit(self):
+		if self.proposal_status in ["Draft", "Pending Approval", "Approved"]:
+			self.proposal_status = "Sent"
+			self.db_set("proposal_status", "Sent")
+		self.update_opportunity_stage()
+
+	def sync_party_and_media_types(self):
+		if self.opportunity:
+			opp = frappe.db.get_value("Opportunity", self.opportunity, ["party_type", "marketing_client", "marketing_agency", "customer", "party_name", "executive", "company"], as_dict=True)
+			if opp:
+				if not self.company and opp.get("company"):
+					self.company = opp.company
+				if not self.party_type and opp.get("party_type"):
+					self.party_type = opp.party_type
+				if not self.client and opp.get("marketing_client"):
+					self.client = opp.marketing_client
+				if not self.agency and opp.get("marketing_agency"):
+					self.agency = opp.marketing_agency
+				if not self.customer:
+					self.customer = opp.get("customer") or opp.get("party_name")
+				if not self.executive and opp.get("executive"):
+					self.executive = opp.executive
+
+			if not self.get("media_types"):
+				opp_doc = frappe.get_doc("Opportunity", self.opportunity)
+				for mt in opp_doc.get("media_types", []):
+					self.append("media_types", {"media_type": mt.media_type})
+
+		if self.party_type == "Client" and self.client:
+			self.customer = self.client
+		elif self.party_type == "Agency" and self.agency:
+			self.customer = self.agency
+
+		if self.get("media_types"):
+			self.media_type = ", ".join([m.media_type for m in self.media_types if m.media_type])
+		elif self.media_type and not self.get("media_types"):
+			self.append("media_types", {"media_type": self.media_type})
 
 	def calculate_totals(self):
 		total_rate = 0.0
@@ -39,16 +97,19 @@ class AdProposal(Document):
 			total_rate += item_gross
 			total_discount += item_disc
 
-		self.total_rate_amount = total_rate
-		self.total_discount_amount = total_discount
+		if self.get("items"):
+			self.total_rate_amount = total_rate
+			self.total_discount_amount = total_discount
 
-		if total_rate > 0:
-			self.overall_discount_percentage = (total_discount / total_rate) * 100.0
-		else:
-			self.overall_discount_percentage = 0.0
+			if total_rate > 0:
+				self.overall_discount_percentage = (total_discount / total_rate) * 100.0
+			else:
+				self.overall_discount_percentage = 0.0
 
-		tax = self.tax_amount or 0.0
-		self.final_amount = (total_rate - total_discount) + tax
+			tax = self.tax_amount or 0.0
+			self.final_amount = (total_rate - total_discount) + tax
+		elif not self.final_amount:
+			self.final_amount = 0.0
 
 	def evaluate_discount_approval(self):
 		"""Evaluates approval hierarchy required based on overall discount percentage"""
@@ -77,7 +138,13 @@ class AdProposal(Document):
 
 	def update_opportunity_stage(self):
 		if self.opportunity:
-			if self.proposal_status == "Sent":
-				frappe.db.set_value("Opportunity", self.opportunity, "status", "Proposal Sent")
-			elif self.proposal_status in ["Finalized", "Accepted"]:
+			frappe.db.set_value("Opportunity", self.opportunity, "status", "Proposal Sent")
+			if self.proposal_status in ["Finalized", "Accepted"]:
 				self.is_finalized = 1
+
+@frappe.whitelist()
+def get_next_proposal_version(opportunity):
+	if not opportunity:
+		return "V1"
+	existing_count = frappe.db.count("Ad Proposal", {"opportunity": opportunity})
+	return f"V{existing_count + 1}"
