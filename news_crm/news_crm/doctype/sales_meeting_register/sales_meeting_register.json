@@ -193,7 +193,8 @@
   {
    "fieldname": "total_distance",
    "fieldtype": "Float",
-   "label": "Total Distance"
+   "label": "Total Distance",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_travel2",
@@ -231,7 +232,8 @@
    "fieldname": "bata",
    "fieldtype": "Currency",
    "label": "Bata",
-   "description": "Daily Bata / Allowance"
+   "description": "Daily Bata / Allowance",
+   "read_only": 1
   },
   {
    "fieldname": "journal_entry",
