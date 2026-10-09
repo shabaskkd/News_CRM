@@ -8,6 +8,7 @@
  "field_order": [
   "employee",
   "executive_name",
+  "logo",
   "office_unit",
   "branch",
   "region",
@@ -31,6 +32,12 @@
    "label": "Executive Name",
    "read_only": 1,
    "reqd": 1
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "in_list_view": 1,
+   "label": "Logo / Signature"
   },
   {
    "fieldname": "office_unit",
@@ -71,7 +78,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-01 11:00:00.000000",
+ "modified": "2026-10-09 17:33:00.000000",
  "modified_by": "Administrator",
  "module": "News CRM",
  "name": "Executive",

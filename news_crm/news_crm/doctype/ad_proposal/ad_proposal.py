@@ -65,11 +65,13 @@ class AdProposal(Document):
 				self.client_logo = frappe.db.get_value("Customer", self.customer, "image")
 			if not self.client_logo and self.agency:
 				self.client_logo = frappe.db.get_value("Marketing Agency", self.agency, "logo") or frappe.db.get_value("Agency", self.agency, "logo")
+			if not self.client_logo and self.executive:
+				self.client_logo = frappe.db.get_value("Executive", self.executive, "logo")
 
-			if not self.get("media_types"):
-				opp_doc = frappe.get_doc("Opportunity", self.opportunity)
-				for mt in opp_doc.get("media_types", []):
-					self.append("media_types", {"media_type": mt.media_type})
+		if not self.get("media_types") and self.opportunity:
+			opp_doc = frappe.get_doc("Opportunity", self.opportunity)
+			for mt in opp_doc.get("media_types", []):
+				self.append("media_types", {"media_type": mt.media_type})
 
 		if self.party_type == "Client" and self.client:
 			self.customer = self.client

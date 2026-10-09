@@ -20,6 +20,7 @@
   "phone",
   "mobile_no",
   "website",
+  "logo",
   "tab_address",
   "section_address",
   "address_line_1",
@@ -58,8 +59,7 @@
   "vat_category",
   "legal_registration_type",
   "peppol_id",
-  "is_b2c_customer",
-  "logo"
+  "is_b2c_customer"
  ],
  "fields": [
   {

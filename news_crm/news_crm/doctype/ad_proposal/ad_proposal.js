@@ -187,6 +187,15 @@ frappe.ui.form.on('Ad Proposal', {
 				}
 			});
 		}
+	},
+	executive: function(frm) {
+		if (frm.doc.executive && !frm.doc.client_logo) {
+			frappe.db.get_value('Executive', frm.doc.executive, 'logo', (r) => {
+				if (r && r.logo) {
+					frm.set_value('client_logo', r.logo);
+				}
+			});
+		}
 	}
 });
 

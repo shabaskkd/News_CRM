@@ -15,6 +15,7 @@
   "agency",
   "customer",
   "executive",
+  "client_logo",
   "cb_1",
   "proposal_date",
   "valid_until",
@@ -48,8 +49,7 @@
   "sb_terms",
   "terms_and_conditions",
   "notes",
-  "amended_from",
-  "client_logo"
+  "amended_from"
  ],
  "fields": [
   {
