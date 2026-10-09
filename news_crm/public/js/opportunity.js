@@ -12,11 +12,51 @@ frappe.ui.form.on('Opportunity', {
             'source',
             'opportunity_owner',
             'sales_stage',
-            'opportunity_amount'
+            'opportunity_amount',
+            'media_type'
         ];
         fields_to_unreq.forEach(f => frm.set_df_property(f, 'reqd', 0));
     },
+    onload: function(frm) {
+        frm.set_df_property('media_type', 'reqd', 0);
+        frm.set_df_property('company', 'read_only', 1);
+        frm.set_df_property('company', 'reqd', 1);
+        frm.set_df_property('status', 'read_only', 1);
+        frm.set_df_property('region', 'read_only', 1);
+        frm.set_df_property('utm_analytics_section', 'hidden', 1);
+        if (frm.is_new() && (!frm.doc.status || frm.doc.status === 'Open')) {
+            frm.set_value('status', 'Cold');
+        }
+        if (frm.is_new() && !frm.doc.party_type) {
+            frm.set_value('party_type', 'Client');
+        }
+        if (frm.is_new() && !frm.doc.company) {
+            frappe.call({
+                method: 'news_crm.news_crm.customer_validation.get_user_employee_company',
+                callback: function(r) {
+                    if (r && r.message && !frm.doc.company) {
+                        frm.set_value('company', r.message);
+                    }
+                }
+            });
+        }
+        if (frm.is_new() && !frm.doc.executive) {
+            frappe.call({
+                method: 'news_crm.news_crm.doctype.executive.executive.get_current_user_executive',
+                callback: function(r) {
+                    if (r && r.message && !frm.doc.executive) {
+                        frm.set_value('executive', r.message);
+                        frm.trigger('executive');
+                    }
+                }
+            });
+        } else if (frm.doc.executive && !frm.doc.region) {
+            frm.trigger('executive');
+        }
+    },
     refresh: function(frm) {
+        setup_reopen_button(frm);
+
         // Clear standard Create action buttons
         setTimeout(() => {
             frm.remove_custom_button('Supplier Quotation', 'Create');
@@ -24,7 +64,8 @@ frappe.ui.form.on('Opportunity', {
             frm.remove_custom_button('Release Order', 'Create');
             frm.remove_custom_button('Task', 'Create');
             frm.remove_custom_button('Event', 'Create');
-        }, 500);
+            setup_reopen_button(frm);
+        }, 300);
 
         const fields_to_unreq = [
             'naming_series',
@@ -35,7 +76,8 @@ frappe.ui.form.on('Opportunity', {
             'source',
             'opportunity_owner',
             'sales_stage',
-            'opportunity_amount'
+            'opportunity_amount',
+            'media_type'
         ];
         fields_to_unreq.forEach(f => frm.set_df_property(f, 'reqd', 0));
 
@@ -70,7 +112,6 @@ frappe.ui.form.on('Opportunity', {
             'country',
             'section_break_14',
             'conversion_rate',
-            'company',
             'campaign',
             'transaction_date',
             'language',
@@ -102,12 +143,23 @@ frappe.ui.form.on('Opportunity', {
             'all_activities_html',
             'notes_tab',
             'notes_html',
-            'dashboard_tab'
+            'dashboard_tab',
+            'utm_analytics_section',
+            'utm_source',
+            'utm_medium',
+            'utm_campaign',
+            'utm_content'
         ];
 
         fields_to_hide.forEach(f => {
             frm.set_df_property(f, 'hidden', 1);
         });
+
+        // Ensure company is visible and strictly read-only
+        frm.set_df_property('company', 'hidden', 0);
+        frm.set_df_property('company', 'read_only', 1);
+        frm.set_df_property('company', 'reqd', 1);
+        frm.set_df_property('utm_analytics_section', 'hidden', 1);
 
         // Setup custom Activity tab and Dashboard connections (Open Meeting, Open Proposal, Open RO)
         if (!frm.is_new()) {
@@ -125,14 +177,94 @@ frappe.ui.form.on('Opportunity', {
             });
         }
     },
+    executive: function(frm) {
+        if (frm.doc.executive) {
+            frappe.db.get_value('Executive', frm.doc.executive, ['region', 'office_unit', 'branch', 'employee']).then(r => {
+                if (r && r.message && r.message.region) {
+                    frm.set_value('region', r.message.region);
+                }
+                if (r && r.message && r.message.employee && !frm.doc.company) {
+                    frappe.db.get_value('Employee', r.message.employee, 'company').then(cr => {
+                        if (cr && cr.message && cr.message.company && !frm.doc.company) {
+                            frm.set_value('company', cr.message.company);
+                        }
+                    });
+                }
+            });
+        } else {
+            frm.set_value('region', '');
+        }
+    },
+    status: function(frm) {
+        setup_reopen_button(frm);
+    },
     customer: function(frm) {
         if (frm.doc.customer) {
             frm.set_value('opportunity_from', 'Customer');
             frm.set_value('party_name', frm.doc.customer);
             frm.set_value('customer_name', frm.doc.customer);
         }
+    },
+    party_type: function(frm) {
+        if (frm.doc.party_type === 'Client') {
+            frm.set_value('marketing_agency', '');
+            if (frm.doc.marketing_client) {
+                frm.trigger('marketing_client');
+            }
+        } else if (frm.doc.party_type === 'Agency') {
+            frm.set_value('marketing_client', '');
+            if (frm.doc.marketing_agency) {
+                frm.trigger('marketing_agency');
+            }
+        }
+    },
+    marketing_client: function(frm) {
+        if (frm.doc.party_type === 'Client' && frm.doc.marketing_client) {
+            frm.set_value('customer', frm.doc.marketing_client);
+            frm.set_value('party_name', frm.doc.marketing_client);
+            frm.set_value('customer_name', frm.doc.marketing_client);
+            frm.set_value('opportunity_from', 'Customer');
+        }
+    },
+    marketing_agency: function(frm) {
+        if (frm.doc.party_type === 'Agency' && frm.doc.marketing_agency) {
+            frm.set_value('customer', frm.doc.marketing_agency);
+            frm.set_value('party_name', frm.doc.marketing_agency);
+            frm.set_value('customer_name', frm.doc.marketing_agency);
+            frm.set_value('opportunity_from', 'Customer');
+        }
+    },
+    media_types: function(frm) {
+        frm.set_df_property('media_type', 'reqd', 0);
+        sync_media_type_summary(frm);
+    },
+    before_save: function(frm) {
+        frm.set_df_property('media_type', 'reqd', 0);
+        sync_media_type_summary(frm);
+    },
+    validate: function(frm) {
+        frm.set_df_property('media_type', 'reqd', 0);
+        sync_media_type_summary(frm);
     }
 });
+
+frappe.ui.form.on('Ad Multi Media Type', {
+    media_type: function(frm, cdt, cdn) {
+        sync_media_type_summary(frm);
+    },
+    media_types_remove: function(frm) {
+        sync_media_type_summary(frm);
+    }
+});
+
+function sync_media_type_summary(frm) {
+    if (frm.doc.media_types && frm.doc.media_types.length) {
+        let types = frm.doc.media_types.map(m => m.media_type).filter(Boolean);
+        frm.set_value('media_type', types.join(', '));
+    } else {
+        frm.set_value('media_type', '');
+    }
+}
 
 function render_opportunity_stream(frm) {
     if (!frm || frm.is_new() || !frm.doc.name || !frm.fields_dict.activity_html) return;
@@ -177,16 +309,17 @@ function render_opportunity_stream(frm) {
                             <button class="btn btn-xs btn-primary btn-new-meeting" type="button">+ Log Meeting</button>
                             <button class="btn btn-xs btn-success btn-new-proposal" type="button">+ Create Proposal</button>
                             <button class="btn btn-xs btn-warning btn-new-ro" type="button">+ Entry RO</button>
+                            <button class="btn btn-xs btn-info btn-new-bo" type="button">+ Create BO</button>
                         </div>
                     </div>
 
-                    <!-- 3-COLUMN EQUAL GRID LAYOUT (33.33% / 33.33% / 33.33%) -->
+                    <!-- 4-COLUMN EQUAL GRID LAYOUT (25% / 25% / 25% / 25%) -->
                     <div class="row" style="margin-left: 0; margin-right: 0;">
-                        <!-- COLUMN 1 (33.33%): Meetings & Activities -->
-                        <div class="col-md-4 px-2 mb-3">
+                        <!-- COLUMN 1 (25%): Meetings & Activities -->
+                        <div class="col-md-3 px-2 mb-3">
                             <div class="p-3 border rounded bg-white shadow-xs" style="min-height: 260px;">
                                 <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-                                    <span class="font-weight-bold text-primary" style="font-size: 14px;">
+                                    <span class="font-weight-bold text-primary" style="font-size: 13.5px;">
                                         <i class="fa fa-calendar-check-o mr-1"></i> Meetings (${(data.activities || []).length})
                                     </span>
                                     <button class="btn btn-xs btn-primary btn-new-meeting" type="button">+ Meeting</button>
@@ -194,34 +327,34 @@ function render_opportunity_stream(frm) {
                                 ${(data.activities || []).length > 0 ? `
                                     <div class="list-group list-group-flush">
                                         ${data.activities.map(a => `
-                                            <div class="list-group-item px-0 py-2" style="font-size: 12.5px; border-bottom: 1px solid #f0f4f8;">
+                                            <div class="list-group-item px-0 py-2" style="font-size: 12px; border-bottom: 1px solid #f0f4f8;">
                                                 <div class="d-flex justify-content-between align-items-center">
                                                     <a href="/app/sales-meeting-register/${a.name}" class="font-weight-bold text-primary">${a.name}</a>
-                                                    <span class="badge badge-info">${a.activity_type || 'Meeting'}</span>
+                                                    <span class="badge badge-info" style="font-size: 10px;">${a.activity_type || 'Meeting'}</span>
                                                 </div>
                                                 <div class="small text-muted mt-1">
                                                     <i class="fa fa-clock-o mr-1"></i>${a.activity_datetime || '-'} | <i class="fa fa-user mr-1"></i>${a.executive || '-'}
                                                 </div>
                                                 <div class="d-flex justify-content-between align-items-center mt-1">
-                                                    <span class="badge badge-secondary">${a.outcome || '-'}</span>
+                                                    <span class="badge badge-secondary" style="font-size: 10px;">${a.outcome || '-'}</span>
                                                     ${a.departure_location || a.total_distance ? `
-                                                        <span class="badge badge-warning">
-                                                            <i class="fa fa-car mr-1"></i>Trip Details
+                                                        <span class="badge badge-warning" style="font-size: 10px;">
+                                                            <i class="fa fa-car mr-1"></i>Trip
                                                         </span>
                                                     ` : ''}
                                                 </div>
                                             </div>
                                         `).join('')}
                                     </div>
-                                ` : '<div class="text-muted p-4 text-center small">No meetings logged yet for this Opportunity.</div>'}
+                                ` : '<div class="text-muted p-4 text-center small">No meetings logged yet.</div>'}
                             </div>
                         </div>
 
-                        <!-- COLUMN 2 (33.33%): Proposals -->
-                        <div class="col-md-4 px-2 mb-3">
+                        <!-- COLUMN 2 (25%): Proposals -->
+                        <div class="col-md-3 px-2 mb-3">
                             <div class="p-3 border rounded bg-white shadow-xs" style="min-height: 260px;">
                                 <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-                                    <span class="font-weight-bold text-success" style="font-size: 14px;">
+                                    <span class="font-weight-bold text-success" style="font-size: 13.5px;">
                                         <i class="fa fa-file-text-o mr-1"></i> Proposals (${(data.proposals || []).length})
                                     </span>
                                     <button class="btn btn-xs btn-success btn-new-proposal" type="button">+ Proposal</button>
@@ -229,13 +362,13 @@ function render_opportunity_stream(frm) {
                                 ${(data.proposals || []).length > 0 ? `
                                     <div class="list-group list-group-flush">
                                         ${data.proposals.map(p => `
-                                            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center" style="font-size: 12.5px; border-bottom: 1px solid #f0f4f8;">
+                                            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center" style="font-size: 12px; border-bottom: 1px solid #f0f4f8;">
                                                 <div>
                                                     <a href="/app/ad-proposal/${p.name}" class="font-weight-bold text-success">${p.name}</a>
                                                     <span class="small text-muted ml-1">(${p.proposal_version})</span>
                                                     <div class="small text-muted mt-1">Date: ${p.proposal_date || '-'} | <strong>₹${format_currency(p.final_amount)}</strong></div>
                                                 </div>
-                                                <span class="badge badge-success p-2">${p.proposal_status}</span>
+                                                <span class="badge badge-success p-1" style="font-size: 10px;">${p.proposal_status}</span>
                                             </div>
                                         `).join('')}
                                     </div>
@@ -243,11 +376,11 @@ function render_opportunity_stream(frm) {
                             </div>
                         </div>
 
-                        <!-- COLUMN 3 (33.33%): Release Orders -->
-                        <div class="col-md-4 px-2 mb-3">
+                        <!-- COLUMN 3 (25%): Release Orders -->
+                        <div class="col-md-3 px-2 mb-3">
                             <div class="p-3 border rounded bg-white shadow-xs" style="min-height: 260px;">
                                 <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-                                    <span class="font-weight-bold text-warning" style="font-size: 14px;">
+                                    <span class="font-weight-bold text-warning" style="font-size: 13.5px;">
                                         <i class="fa fa-check-square-o mr-1"></i> Release Orders (${(data.release_orders || []).length})
                                     </span>
                                     <button class="btn btn-xs btn-warning btn-new-ro" type="button">+ Entry RO</button>
@@ -255,16 +388,42 @@ function render_opportunity_stream(frm) {
                                 ${(data.release_orders || []).length > 0 ? `
                                     <div class="list-group list-group-flush">
                                         ${data.release_orders.map(r => `
-                                            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center" style="font-size: 12.5px; border-bottom: 1px solid #f0f4f8;">
+                                            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center" style="font-size: 12px; border-bottom: 1px solid #f0f4f8;">
                                                 <div>
                                                     <a href="/app/ad-release-order/${r.name}" class="font-weight-bold text-warning">RO: ${r.ro_number}</a>
                                                     <div class="small text-muted mt-1">Date: ${r.ro_date || '-'} | <strong>₹${format_currency(r.total_ro_amount)}</strong></div>
                                                 </div>
-                                                <span class="badge badge-dark p-2">${r.ro_status}</span>
+                                                <span class="badge badge-dark p-1" style="font-size: 10px;">${r.ro_status}</span>
                                             </div>
                                         `).join('')}
                                     </div>
                                 ` : '<div class="text-muted small p-4 text-center">No Release Orders logged yet.</div>'}
+                            </div>
+                        </div>
+
+                        <!-- COLUMN 4 (25%): Booking Orders (BO) -->
+                        <div class="col-md-3 px-2 mb-3">
+                            <div class="p-3 border rounded bg-white shadow-xs" style="min-height: 260px;">
+                                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                                    <span class="font-weight-bold text-info" style="font-size: 13.5px;">
+                                        <i class="fa fa-shopping-cart mr-1"></i> Booking Orders (${(data.booking_orders || []).length})
+                                    </span>
+                                    <button class="btn btn-xs btn-info btn-new-bo" type="button">+ Create BO</button>
+                                </div>
+                                ${(data.booking_orders || []).length > 0 ? `
+                                    <div class="list-group list-group-flush">
+                                        ${data.booking_orders.map(b => `
+                                            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center" style="font-size: 12px; border-bottom: 1px solid #f0f4f8;">
+                                                <div>
+                                                    <a href="/app/ad-booking-order/${b.name}" class="font-weight-bold text-info">${b.name}</a>
+                                                    ${b.release_order ? `<div class="small text-muted">RO: ${b.release_order}</div>` : ''}
+                                                    <div class="small text-muted mt-1">Date: ${b.bo_date || '-'} | <strong>₹${format_currency(b.total_bo_amount)}</strong></div>
+                                                </div>
+                                                <span class="badge badge-info p-1" style="font-size: 10px;">${b.bo_status || 'Draft'}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : '<div class="text-muted small p-4 text-center">No Booking Orders created yet.</div>'}
                             </div>
                         </div>
                     </div>
@@ -276,9 +435,14 @@ function render_opportunity_stream(frm) {
             // Bind Action Buttons
             container.find('.btn-new-meeting').on('click', function(e) {
                 e.preventDefault();
+                let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
+                party = party || frm.doc.customer || frm.doc.party_name;
                 frappe.new_doc('Sales Meeting Register', {
                     opportunity: frm.doc.name,
-                    customer: frm.doc.customer || frm.doc.party_name,
+                    party_type: frm.doc.party_type || 'Client',
+                    client: frm.doc.marketing_client,
+                    agency: frm.doc.marketing_agency,
+                    customer: party,
                     executive: frm.doc.executive,
                     activity_type: 'Call'
                 });
@@ -286,18 +450,42 @@ function render_opportunity_stream(frm) {
 
             container.find('.btn-new-proposal').on('click', function(e) {
                 e.preventDefault();
+                let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
+                party = party || frm.doc.customer || frm.doc.party_name;
                 frappe.new_doc('Ad Proposal', {
                     opportunity: frm.doc.name,
-                    customer: frm.doc.customer || frm.doc.party_name,
+                    party_type: frm.doc.party_type || 'Client',
+                    client: frm.doc.marketing_client,
+                    agency: frm.doc.marketing_agency,
+                    customer: party,
                     executive: frm.doc.executive
                 });
             });
 
             container.find('.btn-new-ro').on('click', function(e) {
                 e.preventDefault();
+                let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
+                party = party || frm.doc.customer || frm.doc.party_name;
                 frappe.new_doc('Ad Release Order', {
                     opportunity: frm.doc.name,
-                    customer: frm.doc.customer || frm.doc.party_name,
+                    party_type: frm.doc.party_type || 'Client',
+                    client: frm.doc.marketing_client,
+                    agency: frm.doc.marketing_agency,
+                    customer: party,
+                    executive: frm.doc.executive
+                });
+            });
+
+            container.find('.btn-new-bo').on('click', function(e) {
+                e.preventDefault();
+                let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
+                party = party || frm.doc.customer || frm.doc.party_name;
+                frappe.new_doc('Ad Booking Order', {
+                    opportunity: frm.doc.name,
+                    party_type: frm.doc.party_type || 'Client',
+                    client: frm.doc.marketing_client,
+                    agency: frm.doc.marketing_agency,
+                    customer: party,
                     executive: frm.doc.executive
                 });
             });
@@ -334,37 +522,79 @@ function setup_activity_tab_buttons(frm) {
             <button class="btn btn-xs btn-warning btn-act-ro" type="button" style="padding: 3px 8px;">
                 <i class="fa fa-check-square-o mr-1"></i> Release Order
             </button>
+            <button class="btn btn-xs btn-info btn-act-bo" type="button" style="padding: 3px 8px;">
+                <i class="fa fa-shopping-cart mr-1"></i> Booking Order
+            </button>
         </div>
     `);
 
     btn_html.find('.btn-act-meeting').on('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
+        let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
+        party = party || frm.doc.customer || frm.doc.party_name;
+        let media_types_copy = (frm.doc.media_types || []).map(m => ({ media_type: m.media_type }));
         frappe.new_doc('Sales Meeting Register', {
             opportunity: frm.doc.name,
-            customer: frm.doc.customer || frm.doc.party_name,
+            party_type: frm.doc.party_type || 'Client',
+            client: frm.doc.marketing_client,
+            agency: frm.doc.marketing_agency,
+            customer: party,
             executive: frm.doc.executive,
-            activity_type: 'Call'
+            media_types: media_types_copy,
+            activity_type: 'Offline Meeting'
         });
     });
 
     btn_html.find('.btn-act-proposal').on('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
+        let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
+        party = party || frm.doc.customer || frm.doc.party_name;
+        let media_types_copy = (frm.doc.media_types || []).map(m => ({ media_type: m.media_type }));
         frappe.new_doc('Ad Proposal', {
             opportunity: frm.doc.name,
-            customer: frm.doc.customer || frm.doc.party_name,
-            executive: frm.doc.executive
+            party_type: frm.doc.party_type || 'Client',
+            client: frm.doc.marketing_client,
+            agency: frm.doc.marketing_agency,
+            customer: party,
+            executive: frm.doc.executive,
+            media_type: frm.doc.media_type,
+            media_types: media_types_copy
         });
     });
 
     btn_html.find('.btn-act-ro').on('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
+        let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
+        party = party || frm.doc.customer || frm.doc.party_name;
+        let media_types_copy = (frm.doc.media_types || []).map(m => ({ media_type: m.media_type }));
         frappe.new_doc('Ad Release Order', {
             opportunity: frm.doc.name,
-            customer: frm.doc.customer || frm.doc.party_name,
-            executive: frm.doc.executive
+            party_type: frm.doc.party_type || 'Client',
+            client: frm.doc.marketing_client,
+            agency: frm.doc.marketing_agency,
+            customer: party,
+            executive: frm.doc.executive,
+            media_types: media_types_copy
+        });
+    });
+
+    btn_html.find('.btn-act-bo').on('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
+        party = party || frm.doc.customer || frm.doc.party_name;
+        let media_types_copy = (frm.doc.media_types || []).map(m => ({ media_type: m.media_type }));
+        frappe.new_doc('Ad Booking Order', {
+            opportunity: frm.doc.name,
+            party_type: frm.doc.party_type || 'Client',
+            client: frm.doc.marketing_client,
+            agency: frm.doc.marketing_agency,
+            customer: party,
+            executive: frm.doc.executive,
+            media_types: media_types_copy
         });
     });
 
@@ -382,7 +612,7 @@ function customize_dashboard_badges(frm) {
     wrapper.find('.document-link[data-doctype="Task"], .document-link[data-doctype="Event"], .document-link[data-doctype="Ad Opportunity Activity"]').remove();
     wrapper.find('.open-notification[data-doctype="Task"], .open-notification[data-doctype="Event"], .open-notification[data-doctype="Ad Opportunity Activity"]').remove();
 
-    // Relabel connections to Open Meeting, Open Proposal, Open RO
+    // Relabel connections to Open Meeting, Open Proposal, Open RO, Open BO
     let act_link = wrapper.find('.document-link[data-doctype="Sales Meeting Register"]');
     if (act_link.length) {
         act_link.find('.document-link-name, .badge-link-name, span').first().text('Open Meeting');
@@ -397,4 +627,57 @@ function customize_dashboard_badges(frm) {
     if (ro_link.length) {
         ro_link.find('.document-link-name, .badge-link-name, span').first().text('Open RO');
     }
+
+    let bo_link = wrapper.find('.document-link[data-doctype="Ad Booking Order"]');
+    if (bo_link.length) {
+        bo_link.find('.document-link-name, .badge-link-name, span').first().text('Open BO');
+    }
+}
+
+function setup_reopen_button(frm) {
+    if (!frm) return;
+
+    // Always clear standard Close and Reopen buttons first
+    frm.remove_custom_button(__('Close'));
+    frm.remove_custom_button('Close');
+    frm.remove_custom_button(__('Reopen'));
+    frm.remove_custom_button('Reopen');
+
+    if (frm.is_new() || !frm.doc.name) {
+        return;
+    }
+
+    let s = (frm.doc.status || "").toLowerCase();
+    let is_lost = s === "closed lost" || s === "customer not interested" || s.includes("lost") || s.includes("not interested");
+
+    if (!is_lost) {
+        return;
+    }
+
+    // Only show Reopen button when status is Lost AFTER a Meeting
+    frappe.db.get_list('Sales Meeting Register', {
+        filters: { opportunity: frm.doc.name, docstatus: ['<', 2] },
+        fields: ['name'],
+        limit: 1
+    }).then(meetings => {
+        let cur_s = (frm.doc.status || "").toLowerCase();
+        let cur_lost = cur_s === "closed lost" || cur_s === "customer not interested" || cur_s.includes("lost") || cur_s.includes("not interested");
+        if (cur_lost && meetings && meetings.length > 0) {
+            frm.remove_custom_button(__('Reopen'));
+            frm.remove_custom_button('Reopen');
+            frm.add_custom_button(__('Reopen'), function() {
+                frappe.confirm(__('Are you sure you want to reopen this Opportunity?'), function() {
+                    frm.set_value('lost_reasons', []);
+                    frm.set_value('order_lost_reason', '');
+                    frm.set_value('status', 'Cold');
+                    frm.save().then(() => {
+                        frappe.show_alert({ message: __('Opportunity Reopened to Cold stage'), indicator: 'green' });
+                    });
+                });
+            }).addClass('btn-primary');
+        } else {
+            frm.remove_custom_button(__('Reopen'));
+            frm.remove_custom_button('Reopen');
+        }
+    });
 }

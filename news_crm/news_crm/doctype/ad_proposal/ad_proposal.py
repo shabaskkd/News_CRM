@@ -73,31 +73,99 @@ class AdProposal(Document):
 		elif self.media_type and not self.get("media_types"):
 			self.append("media_types", {"media_type": self.media_type})
 
+		if not self.tv_required and not self.digital_required and not self.event_required:
+			types_str = " ".join([m.media_type for m in self.get("media_types", []) if m.media_type])
+			if "Television" in types_str or "TV" in types_str:
+				self.tv_required = 1
+			if "Digital" in types_str:
+				self.digital_required = 1
+			if "Event" in types_str:
+				self.event_required = 1
+
+		if self.company:
+			comp_currency = frappe.get_cached_value("Company", self.company, "default_currency")
+			if comp_currency:
+				if not self.currency or (self.is_new() and self.currency == (frappe.db.get_default("currency") or "INR") and comp_currency != self.currency):
+					self.currency = comp_currency
+			elif not self.currency:
+				self.currency = "INR"
+
 	def calculate_totals(self):
+		from news_crm.news_crm.doctype.ad_property_standard_rate_master.ad_property_standard_rate_master import get_property_rate
+
 		total_rate = 0.0
 		total_discount = 0.0
 
-		for item in self.get("items") or []:
-			# Item calculation
-			qty = item.quantity or 1
-			days = item.number_of_days or 1
-			spots = item.number_of_spots or 1
-			rate = item.standard_rate or 0.0
-			disc_pct = item.discount_percentage or 0.0
+		def calc_item_gross(item, media_type):
+			if not item.standard_rate and item.property:
+				item.standard_rate = get_property_rate(
+					property_name=item.property,
+					media_type=media_type,
+					program=item.get("program"),
+					start_time=item.get("start_time"),
+					end_time=item.get("end_time"),
+					event=item.get("event"),
+					platform=item.get("platform"),
+					digital_category=item.get("digital_category")
+				)
+			if not item.get("calculation_method") and item.property:
+				item.calculation_method = frappe.db.get_value("Ad Property Master", item.property, "calculation_method") or "Quantity"
 
-			item_gross = qty * days * spots * rate
-			item_disc = (item_gross * disc_pct) / 100.0
+			method = item.get("calculation_method") or "Quantity"
+			qty = float(item.quantity) if item.quantity is not None else 1.0
+			days = int(item.number_of_days) if item.number_of_days else 1
+			months = int(item.number_of_months) if item.get("number_of_months") else 1
+			spots = int(item.number_of_spots) if item.get("number_of_spots") else 1
+			seconds = int(item.duration_seconds) if item.get("duration_seconds") else 1
+			rate = float(item.standard_rate or 0.0)
+
+			if method == "Seconds":
+				gross = qty * days * spots * seconds * rate
+			elif method == "Days":
+				gross = qty * days * rate
+			elif method == "Month":
+				gross = qty * months * rate
+			elif method == "Quantity":
+				gross = qty * rate
+			else:
+				gross = qty * days * spots * rate
+
+			disc_pct = float(item.discount_percentage or 0.0)
+			item_disc = (gross * disc_pct) / 100.0
 			item_net_rate = rate - (rate * disc_pct / 100.0)
-			item_net_amount = item_gross - item_disc
+			item_net_amount = gross - item_disc
 
 			item.discount_amount = item_disc
 			item.net_rate = item_net_rate
 			item.amount = item_net_amount
+			return gross, item_disc
 
-			total_rate += item_gross
-			total_discount += item_disc
+		# 1. Television (TV) Items
+		for item in self.get("tv_items") or []:
+			g, d = calc_item_gross(item, "Television")
+			total_rate += g
+			total_discount += d
 
-		if self.get("items"):
+		# 2. Digital Items
+		for item in self.get("digital_items") or []:
+			g, d = calc_item_gross(item, "Digital")
+			total_rate += g
+			total_discount += d
+
+		# 3. Event Items
+		for item in self.get("event_items") or []:
+			g, d = calc_item_gross(item, "Event")
+			total_rate += g
+			total_discount += d
+
+		# 4. Legacy Line Items fallback (if any)
+		for item in self.get("items") or []:
+			g, d = calc_item_gross(item, "Television")
+			total_rate += g
+			total_discount += d
+
+		has_items = bool(self.get("tv_items") or self.get("digital_items") or self.get("event_items") or self.get("items"))
+		if has_items:
 			self.total_rate_amount = total_rate
 			self.total_discount_amount = total_discount
 

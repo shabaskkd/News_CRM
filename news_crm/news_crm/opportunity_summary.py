@@ -37,17 +37,31 @@ def get_opportunity_summary(opportunity):
 		frappe.log_error(f"Error fetching Ad Release Order for {opportunity}: {e}")
 		ros = []
 
+	try:
+		bos = frappe.get_all("Ad Booking Order",
+			filters={"opportunity": opportunity},
+			fields=["name", "bo_date", "total_bo_amount", "bo_status", "release_order"],
+			order_by="bo_date desc"
+		)
+	except Exception as e:
+		frappe.log_error(f"Error fetching Ad Booking Order for {opportunity}: {e}")
+		bos = []
+
 	return {
 		"opportunity": {
 			"name": opp.name,
 			"campaign_name": getattr(opp, "ad_campaign_name", None) or opp.title or opp.name,
+			"party_type": getattr(opp, "party_type", None) or "Client",
+			"marketing_client": getattr(opp, "marketing_client", None),
+			"marketing_agency": getattr(opp, "marketing_agency", None),
 			"customer": getattr(opp, "customer", None) or opp.party_name or getattr(opp, "customer_name", None),
-			"agency": None,
+			"media_types": [m.media_type for m in opp.get("media_types", [])] if opp.get("media_types") else ([opp.media_type] if getattr(opp, "media_type", None) else []),
 			"media_type": getattr(opp, "media_type", None) or "Television",
 			"stage": opp.status,
 			"executive": getattr(opp, "executive", None) or opp.opportunity_owner
 		},
 		"activities": activities,
 		"proposals": proposals,
-		"release_orders": ros
+		"release_orders": ros,
+		"booking_orders": bos
 	}

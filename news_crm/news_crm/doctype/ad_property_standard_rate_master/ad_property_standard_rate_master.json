@@ -1,0 +1,182 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "RATE-.#####",
+ "creation": "2026-10-08 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "property",
+  "delivery_media_type",
+  "media_type",
+  "cb_1",
+  "calculation_method",
+  "standard_rate",
+  "status",
+  "sb_conditions",
+  "time_slots",
+  "start_time",
+  "end_time",
+  "program",
+  "event",
+  "platform",
+  "digital_category",
+  "sb_desc",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Property",
+   "options": "Ad Property Master",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "property.media_type",
+   "fieldname": "delivery_media_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Delivery Media Type",
+   "options": "Ad Media Type Master",
+   "read_only": 1
+  },
+  {
+   "fieldname": "media_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Applicable Media Type",
+   "options": "Ad Media Type Master",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "property.calculation_method",
+   "fieldname": "calculation_method",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Calculation Method",
+   "options": "Seconds\nDays\nMonth\nQuantity",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.calculation_method != 'Seconds'",
+   "fieldname": "standard_rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Standard Rate"
+  },
+  {
+   "default": "Active",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Active\nInactive"
+  },
+  {
+   "fieldname": "sb_conditions",
+   "fieldtype": "Section Break",
+   "label": "Media Specific Rate Allocation"
+  },
+  {
+   "depends_on": "eval:(doc.media_type=='TV' || doc.media_type=='Television') && doc.calculation_method=='Seconds'",
+   "fieldname": "time_slots",
+   "fieldtype": "Table",
+   "label": "Time Slot Wise Standard Rates",
+   "options": "Ad Property Time Slot Rate"
+  },
+  {
+   "fieldname": "start_time",
+   "fieldtype": "Time",
+   "hidden": 1,
+   "label": "Start Time"
+  },
+  {
+   "fieldname": "end_time",
+   "fieldtype": "Time",
+   "hidden": 1,
+   "label": "End Time"
+  },
+  {
+   "depends_on": "eval:(doc.media_type=='TV' || doc.media_type=='Television') && doc.calculation_method!='Seconds'",
+   "fieldname": "program",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Program",
+   "options": "TV Program Master"
+  },
+  {
+   "depends_on": "eval:doc.media_type=='Event'",
+   "fieldname": "event",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Event",
+   "options": "Event Master"
+  },
+  {
+   "depends_on": "eval:doc.media_type=='Digital'",
+   "fieldname": "platform",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Digital Platform",
+   "options": "Digital Platform Master"
+  },
+  {
+   "depends_on": "eval:doc.media_type=='Digital'",
+   "fieldname": "digital_category",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Digital Category",
+   "options": "Digital Category Master"
+  },
+  {
+   "fieldname": "sb_desc",
+   "fieldtype": "Section Break",
+   "label": "Additional Information"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description / Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-10-09 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "News CRM",
+ "name": "Ad Property Standard Rate Master",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Ad Sales Executive",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

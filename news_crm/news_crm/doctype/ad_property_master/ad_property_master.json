@@ -9,7 +9,7 @@
   "property_name",
   "media_type",
   "cb_1",
-  "standard_rate",
+  "calculation_method",
   "status"
  ],
  "fields": [
@@ -26,7 +26,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Media Type",
+   "label": "Delivery Media Type",
    "options": "Ad Media Type Master",
    "reqd": 1
   },
@@ -37,9 +37,10 @@
   {
    "fieldname": "standard_rate",
    "fieldtype": "Currency",
-   "in_list_view": 1,
+   "hidden": 1,
+   "in_list_view": 0,
    "label": "Standard Rate",
-   "reqd": 1
+   "reqd": 0
   },
   {
    "default": "Active",
@@ -49,10 +50,26 @@
    "in_standard_filter": 1,
    "label": "Status",
    "options": "Active\nInactive"
+  },
+  {
+   "default": "Seconds",
+   "fieldname": "calculation_method",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Standard Rate Calculation Method",
+   "options": "Seconds\nDays\nMonth\nQuantity",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
- "links": [],
+ "links": [
+  {
+   "group": "Pricing",
+   "link_doctype": "Ad Property Standard Rate Master",
+   "link_fieldname": "property"
+  }
+ ],
  "modified": "2026-08-22 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "News CRM",
@@ -75,8 +92,8 @@
   {
    "create": 1,
    "read": 1,
-   "write": 1,
-   "role": "Ad Sales Executive"
+   "role": "Ad Sales Executive",
+   "write": 1
   }
  ],
  "sort_field": "modified",

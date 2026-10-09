@@ -21,11 +21,12 @@
   },
   {
    "fieldname": "default_stage",
-   "fieldtype": "Select",
+   "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Map to Opportunity Stage",
-   "options": "Cold\nWarm\nHot\nProposal Sent\nRO Received\nClosed Won\nClosed Lost",
-   "reqd": 1
+   "options": "",
+   "reqd": 0,
+   "description": "If left blank, system automatically creates and links this outcome as a new Opportunity Status."
   },
   {
    "fieldname": "description",

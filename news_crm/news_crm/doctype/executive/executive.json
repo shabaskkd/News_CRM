@@ -8,6 +8,9 @@
  "field_order": [
   "employee",
   "executive_name",
+  "office_unit",
+  "branch",
+  "region",
   "disabled"
  ],
  "fields": [
@@ -30,6 +33,34 @@
    "reqd": 1
   },
   {
+   "fieldname": "office_unit",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Office Unit",
+   "options": "Office Unit"
+  },
+  {
+   "fetch_from": "office_unit.branch",
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Branch",
+   "options": "Branch",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "office_unit.region",
+   "fieldname": "region",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Region",
+   "options": "Region",
+   "read_only": 1
+  },
+  {
    "default": "0",
    "fieldname": "disabled",
    "fieldtype": "Check",
@@ -40,7 +71,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-24 16:00:00.000000",
+ "modified": "2026-10-01 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "News CRM",
  "name": "Executive",
@@ -59,7 +90,7 @@
    "write": 1
   }
  ],
- "search_fields": "employee, executive_name",
+ "search_fields": "employee, executive_name, office_unit",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

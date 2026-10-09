@@ -1,0 +1,4 @@
+# Copyright (c) 2026, Shabaskkd and contributors
+# For license information, please see license.txt
+
+# import frappe

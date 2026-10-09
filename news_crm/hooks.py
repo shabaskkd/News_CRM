@@ -18,6 +18,10 @@ doctype_js = {
 	"Opportunity": "public/js/opportunity.js"
 }
 
+doctype_list_js = {
+	"Opportunity": "public/js/opportunity_list.js"
+}
+
 # Document Events
 # ---------------
 doc_events = {
@@ -29,6 +33,11 @@ doc_events = {
 	"Customer": {
 		"validate": [
 			"news_crm.news_crm.customer_validation.validate_customer"
+		]
+	},
+	"Sales Invoice": {
+		"validate": [
+			"news_crm.news_crm.customer_validation.validate_sales_invoice"
 		]
 	}
 }

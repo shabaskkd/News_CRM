@@ -26,8 +26,18 @@
   "sb_approval",
   "approval_level_required",
   "current_approver",
-  "sb_items",
-  "items",
+  "sb_required_media",
+  "tv_required",
+  "cb_req_1",
+  "digital_required",
+  "cb_req_2",
+  "event_required",
+  "sb_tv",
+  "tv_items",
+  "sb_digital",
+  "digital_items",
+  "sb_event",
+  "event_items",
   "sb_totals",
   "total_rate_amount",
   "total_discount_amount",
@@ -55,8 +65,8 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Proposal Version",
-   "reqd": 1,
-   "read_only": 1
+   "read_only": 1,
+   "reqd": 1
   },
   {
    "fieldname": "opportunity",
@@ -68,14 +78,15 @@
    "reqd": 1
   },
   {
+   "fetch_from": "opportunity.company",
    "fieldname": "company",
    "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Company",
    "options": "Company",
-   "reqd": 1,
-   "fetch_from": "opportunity.company"
+   "read_only": 1,
+   "reqd": 1
   },
   {
    "default": "Client",
@@ -85,6 +96,7 @@
    "in_standard_filter": 1,
    "label": "Type",
    "options": "Client\nAgency",
+   "read_only": 1,
    "reqd": 1
   },
   {
@@ -94,7 +106,8 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Marketing Client",
-   "options": "Marketing Client"
+   "options": "Marketing Client",
+   "read_only": 1
   },
   {
    "depends_on": "eval:doc.party_type=='Agency'",
@@ -103,7 +116,8 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Marketing Agency",
-   "options": "Marketing Agency"
+   "options": "Marketing Agency",
+   "read_only": 1
   },
   {
    "fieldname": "customer",
@@ -118,6 +132,7 @@
    "in_list_view": 1,
    "label": "Executive",
    "options": "Executive",
+   "read_only": 1,
    "reqd": 1
   },
   {
@@ -141,7 +156,8 @@
    "fieldtype": "Table MultiSelect",
    "in_list_view": 1,
    "label": "Media Types",
-   "options": "Ad Multi Media Type"
+   "options": "Ad Multi Media Type",
+   "read_only": 1
   },
   {
    "fieldname": "media_type",
@@ -150,7 +166,6 @@
    "label": "Media Type (Summary)"
   },
   {
-   "default": "INR",
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
@@ -163,7 +178,8 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Proposal Status",
-   "options": "Draft\nPending Approval\nApproved\nSent\nUnder Negotiation\nRevised\nFinalized\nAccepted\nRejected\nExpired"
+   "options": "Draft\nPending Approval\nApproved\nSent\nUnder Negotiation\nRevised\nFinalized\nAccepted\nRejected\nExpired",
+   "read_only": 1
   },
   {
    "default": "0",
@@ -192,13 +208,79 @@
    "options": "User"
   },
   {
-   "fieldname": "sb_items",
+   "fieldname": "sb_required_media",
    "fieldtype": "Section Break",
-   "label": "Proposal Properties & Line Items"
+   "label": "Required Media Delivery"
+  },
+  {
+   "default": "0",
+   "fieldname": "tv_required",
+   "fieldtype": "Check",
+   "label": "TV Required"
+  },
+  {
+   "fieldname": "cb_req_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "digital_required",
+   "fieldtype": "Check",
+   "label": "Digital Required"
+  },
+  {
+   "fieldname": "cb_req_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "event_required",
+   "fieldtype": "Check",
+   "label": "Event Required"
+  },
+  {
+   "depends_on": "eval:doc.tv_required == 1",
+   "fieldname": "sb_tv",
+   "fieldtype": "Section Break",
+   "label": "Television (TV) Line Items"
+  },
+  {
+   "depends_on": "eval:doc.tv_required == 1",
+   "fieldname": "tv_items",
+   "fieldtype": "Table",
+   "label": "TV Line Items",
+   "options": "Ad Proposal TV Item"
+  },
+  {
+   "depends_on": "eval:doc.digital_required == 1",
+   "fieldname": "sb_digital",
+   "fieldtype": "Section Break",
+   "label": "Digital Line Items"
+  },
+  {
+   "depends_on": "eval:doc.digital_required == 1",
+   "fieldname": "digital_items",
+   "fieldtype": "Table",
+   "label": "Digital Line Items",
+   "options": "Ad Proposal Digital Item"
+  },
+  {
+   "depends_on": "eval:doc.event_required == 1",
+   "fieldname": "sb_event",
+   "fieldtype": "Section Break",
+   "label": "Event Line Items"
+  },
+  {
+   "depends_on": "eval:doc.event_required == 1",
+   "fieldname": "event_items",
+   "fieldtype": "Table",
+   "label": "Event Line Items",
+   "options": "Ad Proposal Event Item"
   },
   {
    "fieldname": "items",
    "fieldtype": "Table",
+   "hidden": 1,
    "label": "Line Items",
    "options": "Ad Proposal Line Item"
   },
@@ -268,6 +350,7 @@
   }
  ],
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [],
  "modified": "2026-08-21 17:45:00.000000",
  "modified_by": "Administrator",
@@ -277,6 +360,7 @@
  "owner": "Administrator",
  "permissions": [
   {
+   "cancel": 1,
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -286,21 +370,19 @@
    "report": 1,
    "role": "System Manager",
    "share": 1,
-   "write": 1,
    "submit": 1,
-   "cancel": 1
+   "write": 1
   },
   {
+   "cancel": 1,
    "create": 1,
    "read": 1,
-   "write": 1,
    "role": "Ad Sales Executive",
    "submit": 1,
-   "cancel": 1
+   "write": 1
   }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": [],
- "is_submittable": 1
+ "states": []
 }

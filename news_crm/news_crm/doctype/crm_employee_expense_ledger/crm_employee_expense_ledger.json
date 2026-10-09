@@ -17,7 +17,8 @@
    "in_list_view": 1,
    "label": "Company",
    "options": "Company",
-   "reqd": 1
+   "reqd": 1,
+   "columns": 4
   },
   {
    "description": "Staff / Employee payable ledger for this company",
@@ -26,7 +27,8 @@
    "in_list_view": 1,
    "label": "Staff Payable Ledger",
    "options": "Account",
-   "reqd": 1
+   "reqd": 1,
+   "columns": 4
   },
   {
    "default": "1",
@@ -34,7 +36,8 @@
    "fieldname": "enable_travel_claim",
    "fieldtype": "Check",
    "in_list_view": 1,
-   "label": "Enable Travel & Bata Claim"
+   "label": "Enable Travel & Bata Claim",
+   "columns": 2
   }
  ],
  "index_web_pages_for_search": 1,
