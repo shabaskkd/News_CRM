@@ -10,7 +10,22 @@
   "media_type",
   "cb_1",
   "calculation_method",
-  "status"
+  "status",
+  "sb_visual_spec",
+  "description",
+  "reference_image",
+  "cb_placement",
+  "logo_position",
+  "logo_width",
+  "logo_height",
+  "logo_top",
+  "logo_right",
+  "logo_bottom",
+  "logo_left",
+  "logo_rotate",
+  "preview_html",
+  "sb_conditions",
+  "conditions"
  ],
  "fields": [
   {
@@ -60,6 +75,89 @@
    "label": "Standard Rate Calculation Method",
    "options": "Seconds\nDays\nMonth\nQuantity",
    "reqd": 1
+  },
+  {
+   "fieldname": "sb_visual_spec",
+   "fieldtype": "Section Break",
+   "label": "Visual Mockup & Placement Specification"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Placement Description"
+  },
+  {
+   "fieldname": "reference_image",
+   "fieldtype": "Attach Image",
+   "label": "Reference Screen / Frame Image"
+  },
+  {
+   "fieldname": "cb_placement",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Top Right",
+   "fieldname": "logo_position",
+   "fieldtype": "Select",
+   "label": "Client Logo / Bug Position",
+   "options": "Top Right\nTop Left\nBottom Right\nBottom Left\nBottom Center\nCenter\nCustom"
+  },
+  {
+   "default": "12%",
+   "fieldname": "logo_width",
+   "fieldtype": "Data",
+   "label": "Logo Width (e.g. 12% or 120px)"
+  },
+  {
+   "default": "auto",
+   "fieldname": "logo_height",
+   "fieldtype": "Data",
+   "label": "Logo Height (e.g. auto or 60px)"
+  },
+  {
+   "default": "2%",
+   "fieldname": "logo_top",
+   "fieldtype": "Data",
+   "label": "Top Offset (e.g. 2% or 15px)"
+  },
+  {
+   "default": "4%",
+   "fieldname": "logo_right",
+   "fieldtype": "Data",
+   "label": "Right Offset (e.g. 4% or 20px)"
+  },
+  {
+   "default": "auto",
+   "fieldname": "logo_bottom",
+   "fieldtype": "Data",
+   "label": "Bottom Offset (e.g. auto or 15px)"
+  },
+  {
+   "default": "auto",
+   "fieldname": "logo_left",
+   "fieldtype": "Data",
+   "label": "Left Offset (e.g. auto or 20px)"
+  },
+  {
+   "default": "0deg",
+   "fieldname": "logo_rotate",
+   "fieldtype": "Data",
+   "label": "Rotation / Angle (e.g. 0deg)"
+  },
+  {
+   "fieldname": "preview_html",
+   "fieldtype": "HTML",
+   "label": "Live Mockup Preview"
+  },
+  {
+   "fieldname": "sb_conditions",
+   "fieldtype": "Section Break",
+   "label": "Terms & Technical Specifications"
+  },
+  {
+   "fieldname": "conditions",
+   "fieldtype": "Text Editor",
+   "label": "Terms, Specifications & Constraints"
   }
  ],
  "index_web_pages_for_search": 1,

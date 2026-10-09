@@ -5,7 +5,7 @@ from frappe.model.document import Document
 class AdPropertyStandardRateMaster(Document):
 	def validate(self):
 		if self.property:
-			prop = frappe.db.get_value("Ad Property Master", self.property, ["media_type", "calculation_method"], as_dict=True)
+			prop = frappe.db.get_value("Ad Property Master", self.property, ["media_type", "calculation_method", "description", "reference_image"], as_dict=True)
 			if prop:
 				if not self.delivery_media_type:
 					self.delivery_media_type = prop.media_type
@@ -13,6 +13,10 @@ class AdPropertyStandardRateMaster(Document):
 					self.calculation_method = prop.calculation_method
 				if not self.media_type:
 					self.media_type = prop.media_type
+				if not self.description and prop.get("description"):
+					self.description = prop.description
+				if not self.reference_image and prop.get("reference_image"):
+					self.reference_image = prop.reference_image
 
 		is_tv = self.media_type in ["TV", "Television"]
 		is_event = self.media_type == "Event"
@@ -39,14 +43,29 @@ class AdPropertyStandardRateMaster(Document):
 						self.end_time = self.time_slots[0].end_time
 
 				self.program = None
+				self.program_rates = []
 				self.event = None
 				self.platform = None
 				self.digital_category = None
 			else:
-				if not self.program:
-					frappe.throw(_("Program is required for TV standard rates with {0} calculation.").format(self.calculation_method))
-				if not self.standard_rate or float(self.standard_rate) <= 0:
-					frappe.throw(_("Standard Rate is required."))
+				has_prog_rates = bool(self.get("program_rates"))
+				if not self.program and not has_prog_rates:
+					frappe.throw(_("Program or Program-Wise Rates table is required for TV standard rates with {0} calculation.").format(self.calculation_method))
+
+				if has_prog_rates:
+					for idx, pr in enumerate(self.get("program_rates")):
+						if not pr.program:
+							frappe.throw(_("Row #{0}: TV Program is required.").format(idx + 1))
+						if not pr.standard_rate or float(pr.standard_rate) <= 0:
+							frappe.throw(_("Row #{0}: Standard Rate must be greater than 0.").format(idx + 1))
+					if not self.standard_rate or float(self.standard_rate) == 0:
+						self.standard_rate = self.program_rates[0].standard_rate
+					if not self.program:
+						self.program = self.program_rates[0].program
+				else:
+					if not self.standard_rate or float(self.standard_rate) <= 0:
+						frappe.throw(_("Standard Rate is required."))
+
 				self.start_time = None
 				self.end_time = None
 				self.time_slots = []
@@ -252,6 +271,18 @@ def get_property_rate(property_name, media_type, program=None, start_time=None, 
 					return float(rate)
 
 		elif calc_method != "Seconds" and program:
+			# 1. Check Ad Property Program Rate child table across active masters
+			prog_row = frappe.db.sql("""
+				SELECT pr.standard_rate
+				FROM `tabAd Property Program Rate` pr
+				JOIN `tabAd Property Standard Rate Master` rm ON pr.parent = rm.name
+				WHERE rm.property = %s AND rm.status = 'Active' AND pr.program = %s
+				ORDER BY rm.creation DESC LIMIT 1
+			""", (property_name, program), as_dict=True)
+			if prog_row and prog_row[0].standard_rate:
+				return float(prog_row[0].standard_rate)
+
+			# 2. Check parent document program field
 			rate = frappe.db.get_value(
 				"Ad Property Standard Rate Master",
 				{

@@ -160,10 +160,32 @@ frappe.ui.form.on('Ad Proposal', {
 		if (frm.doc.party_type === 'Client' && frm.doc.client) {
 			frm.set_value('customer', frm.doc.client);
 		}
+		if (frm.doc.client && !frm.doc.client_logo) {
+			frappe.db.get_value('Marketing Client', frm.doc.client, 'logo', (r) => {
+				if (r && r.logo) {
+					frm.set_value('client_logo', r.logo);
+				} else {
+					frappe.db.get_value('Client', frm.doc.client, 'logo', (r2) => {
+						if (r2 && r2.logo) frm.set_value('client_logo', r2.logo);
+					});
+				}
+			});
+		}
 	},
 	agency: function(frm) {
 		if (frm.doc.party_type === 'Agency' && frm.doc.agency) {
 			frm.set_value('customer', frm.doc.agency);
+		}
+		if (frm.doc.agency && !frm.doc.client_logo) {
+			frappe.db.get_value('Marketing Agency', frm.doc.agency, 'logo', (r) => {
+				if (r && r.logo) {
+					frm.set_value('client_logo', r.logo);
+				} else {
+					frappe.db.get_value('Agency', frm.doc.agency, 'logo', (r2) => {
+						if (r2 && r2.logo) frm.set_value('client_logo', r2.logo);
+					});
+				}
+			});
 		}
 	}
 });

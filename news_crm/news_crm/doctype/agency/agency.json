@@ -58,7 +58,8 @@
   "vat_category",
   "legal_registration_type",
   "peppol_id",
-  "is_b2c_customer"
+  "is_b2c_customer",
+  "logo"
  ],
  "fields": [
   {
@@ -332,6 +333,11 @@
    "fieldname": "is_b2c_customer",
    "fieldtype": "Check",
    "label": "Is B2C Customer"
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Brand / Company Logo"
   }
  ],
  "icon": "octicon octicon-organization",

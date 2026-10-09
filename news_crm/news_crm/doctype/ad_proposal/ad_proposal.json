@@ -48,7 +48,8 @@
   "sb_terms",
   "terms_and_conditions",
   "notes",
-  "amended_from"
+  "amended_from",
+  "client_logo"
  ],
  "fields": [
   {
@@ -347,6 +348,12 @@
    "options": "Ad Proposal",
    "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "client_logo",
+   "fieldtype": "Attach Image",
+   "label": "Client / Brand Logo",
+   "description": "Brand logo overlaid onto ad property broadcast frames in print formats"
   }
  ],
  "index_web_pages_for_search": 1,

@@ -22,7 +22,10 @@
   "platform",
   "digital_category",
   "sb_desc",
-  "description"
+  "description",
+  "reference_image",
+  "preview_html",
+  "program_rates"
  ],
  "fields": [
   {
@@ -146,6 +149,24 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description / Remarks"
+  },
+  {
+   "fetch_from": "property.reference_image",
+   "fieldname": "reference_image",
+   "fieldtype": "Attach Image",
+   "label": "Property Reference Image"
+  },
+  {
+   "fieldname": "preview_html",
+   "fieldtype": "HTML",
+   "label": "Live Placement Preview"
+  },
+  {
+   "depends_on": "eval:(doc.media_type==\"TV\" || doc.media_type==\"Television\") && doc.calculation_method!=\"Seconds\"",
+   "fieldname": "program_rates",
+   "fieldtype": "Table",
+   "label": "Program Wise Standard Rates",
+   "options": "Ad Property Program Rate"
   }
  ],
  "index_web_pages_for_search": 1,
