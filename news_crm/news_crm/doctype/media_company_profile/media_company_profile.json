@@ -1,0 +1,103 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:company",
+ "creation": "2026-10-09 18:05:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "is_default",
+  "sb_about",
+  "company_description",
+  "gcc_strength",
+  "event_description",
+  "sb_social",
+  "social_media_impact"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Default Network Profile"
+  },
+  {
+   "fieldname": "sb_about",
+   "fieldtype": "Section Break",
+   "label": "Our Company & Network Overview"
+  },
+  {
+   "fieldname": "company_description",
+   "fieldtype": "Small Text",
+   "label": "Company Description / Network Reach",
+   "reqd": 1
+  },
+  {
+   "fieldname": "gcc_strength",
+   "fieldtype": "Small Text",
+   "label": "GCC Strength Description"
+  },
+  {
+   "fieldname": "event_description",
+   "fieldtype": "Small Text",
+   "label": "Event Strength / Experiential Marketing Description"
+  },
+  {
+   "fieldname": "sb_social",
+   "fieldtype": "Section Break",
+   "label": "Social Media Presence & Current Impact"
+  },
+  {
+   "fieldname": "social_media_impact",
+   "fieldtype": "Table",
+   "label": "Social Media Platforms & Reach",
+   "options": "Media Social Impact"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-10-09 18:05:00.000000",
+ "modified_by": "Administrator",
+ "module": "News CRM",
+ "name": "Media Company Profile",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Ad Sales Executive",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "All"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

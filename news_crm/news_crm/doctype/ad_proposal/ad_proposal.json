@@ -391,5 +391,6 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "default_print_format": "Combined Media Proposal Template"
 }

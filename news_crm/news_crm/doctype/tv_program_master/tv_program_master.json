@@ -9,6 +9,8 @@
   "program_name",
   "program_code",
   "status",
+  "telecast_time",
+  "broadcast_days",
   "cb_1",
   "language",
   "genre",
@@ -39,6 +41,18 @@
    "options": "Active\nInactive"
   },
   {
+   "fieldname": "telecast_time",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Telecast Time (e.g. 08:00 PM - 09:00 PM)"
+  },
+  {
+   "fieldname": "broadcast_days",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Broadcast Days (e.g. Daily / Mon-Fri)"
+  },
+  {
    "fieldname": "cb_1",
    "fieldtype": "Column Break"
   },
@@ -65,7 +79,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-08 18:00:00.000000",
+ "modified": "2026-10-09 18:05:00.000000",
  "modified_by": "Administrator",
  "module": "News CRM",
  "name": "TV Program Master",
