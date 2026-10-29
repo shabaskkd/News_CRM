@@ -8,7 +8,9 @@
  "field_order": [
   "region_name",
   "description",
-  "disabled"
+  "disabled",
+  "companies_section",
+  "companies"
  ],
  "fields": [
   {
@@ -31,11 +33,22 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "label": "Disabled"
+  },
+  {
+   "fieldname": "companies_section",
+   "fieldtype": "Section Break",
+   "label": "Companies"
+  },
+  {
+   "fieldname": "companies",
+   "fieldtype": "Table",
+   "label": "Companies",
+   "options": "Region Company"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-01 11:00:00.000000",
+ "modified": "2026-10-29 16:20:00.000000",
  "modified_by": "Administrator",
  "module": "News CRM",
  "name": "Region",
