@@ -18,7 +18,6 @@ def run_tests():
 	# Reload DocTypes into database
 	doctypes_to_reload = [
 		"ad_campaign_master",
-		"ad_media_type_master",
 		"ad_property_master",
 		"ad_activity_outcome_master",
 		"executive",

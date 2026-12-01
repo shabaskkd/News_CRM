@@ -51,19 +51,22 @@ def is_doc_eligible_for_travel_claim(doc_or_employee, company=None):
 
 class SalesMeetingRegister(Document):
 	def before_insert(self):
-		self.sync_party_and_customer()
+		self.sync_party_details()
 		self.set_employee_from_executive()
 
 	def validate(self):
-		self.sync_party_and_customer()
+		self.sync_party_details()
 		self.set_employee_from_executive()
 		self.calculate_trip_metrics()
 		self.update_opportunity_stage()
 
-	def sync_party_and_customer(self):
-		"""Sync client/agency with customer and fetch from Opportunity if missing"""
+	def on_update(self):
+		self.update_opportunity_stage()
+
+	def sync_party_details(self):
+		"""Sync client/agency from Opportunity if missing"""
 		if self.opportunity:
-			opp = frappe.db.get_value("Opportunity", self.opportunity, ["party_type", "marketing_client", "marketing_agency", "customer", "party_name", "executive"], as_dict=True)
+			opp = frappe.db.get_value("Opportunity", self.opportunity, ["party_type", "marketing_client", "marketing_agency", "executive"], as_dict=True)
 			if opp:
 				if not self.party_type and opp.get("party_type"):
 					self.party_type = opp.party_type
@@ -71,20 +74,13 @@ class SalesMeetingRegister(Document):
 					self.client = opp.marketing_client
 				if not self.agency and opp.get("marketing_agency"):
 					self.agency = opp.marketing_agency
-				if not self.customer:
-					self.customer = opp.get("customer") or opp.get("party_name")
 				if not self.executive and opp.get("executive"):
 					self.executive = opp.executive
 
-			if not self.get("media_types"):
+			if not self.get("platform"):
 				opp_doc = frappe.get_doc("Opportunity", self.opportunity)
-				for mt in opp_doc.get("media_types", []):
-					self.append("media_types", {"media_type": mt.media_type})
-
-		if self.party_type == "Client" and self.client:
-			self.customer = self.client
-		elif self.party_type == "Agency" and self.agency:
-			self.customer = self.agency
+				for p in (opp_doc.get("platform") or []):
+					self.append("platform", {"platform": p.platform})
 
 	def set_employee_from_executive(self):
 		"""Auto-fetch Employee ID from Executive master"""
@@ -150,39 +146,55 @@ class SalesMeetingRegister(Document):
 				self.bata = flt(bata_res.get("bata"))
 
 	def update_opportunity_stage(self):
-		if not self.opportunity:
+		if not self.opportunity or not frappe.db.exists("Opportunity", self.opportunity):
 			return
 
-		# Determine the latest created meeting outcome for this opportunity
-		filter_sql = "AND name != %s" if getattr(self, "name", None) else ""
-		params = [self.opportunity, self.name] if getattr(self, "name", None) else [self.opportunity]
+		update_fields = {}
 
-		latest_in_db = frappe.db.sql(f"""
-			SELECT name, outcome, creation
-			FROM `tabSales Meeting Register`
-			WHERE opportunity = %s {filter_sql} AND docstatus < 2
-			ORDER BY creation DESC
-			LIMIT 1
-		""", tuple(params), as_dict=True)
-
-		target_outcome = self.outcome
-		if latest_in_db:
-			self_creation = str(getattr(self, "creation", "") or "")
-			db_creation = str(latest_in_db[0].creation or "")
-			if self_creation and db_creation and db_creation > self_creation and latest_in_db[0].outcome:
-				target_outcome = latest_in_db[0].outcome
-			elif not target_outcome and latest_in_db[0].outcome:
-				target_outcome = latest_in_db[0].outcome
-
-		if target_outcome:
-			target_status = target_outcome
-			if frappe.db.exists("Ad Activity Outcome Master", target_outcome):
-				st = frappe.db.get_value("Ad Activity Outcome Master", target_outcome, "default_stage")
+		# 1. Update status based on meeting outcome
+		if self.outcome:
+			target_status = self.outcome
+			opp_meta = frappe.get_meta("Opportunity")
+			status_field = opp_meta.get_field("status")
+			status_options = [opt.strip() for opt in (status_field.options or "").split("\n") if opt.strip()]
+			if self.outcome in status_options:
+				target_status = self.outcome
+			elif frappe.db.exists("Ad Activity Outcome Master", self.outcome):
+				st = frappe.db.get_value("Ad Activity Outcome Master", self.outcome, "default_stage")
 				if st:
 					target_status = st
-			frappe.db.set_value("Opportunity", self.opportunity, "status", target_status)
+			update_fields["status"] = target_status
 		else:
-			frappe.db.set_value("Opportunity", self.opportunity, "status", "Cold")
+			if getattr(self, "name", None):
+				latest_in_db = frappe.db.sql("""
+					SELECT outcome
+					FROM `tabSales Meeting Register`
+					WHERE opportunity = %s AND name != %s AND docstatus < 2 AND outcome IS NOT NULL AND outcome != ""
+					ORDER BY creation DESC
+					LIMIT 1
+				""", (self.opportunity, self.name), as_dict=True)
+			else:
+				latest_in_db = frappe.db.sql("""
+					SELECT outcome
+					FROM `tabSales Meeting Register`
+					WHERE opportunity = %s AND docstatus < 2 AND outcome IS NOT NULL AND outcome != ""
+					ORDER BY creation DESC
+					LIMIT 1
+				""", (self.opportunity,), as_dict=True)
+			if latest_in_db and latest_in_db[0].outcome:
+				st = frappe.db.get_value("Ad Activity Outcome Master", latest_in_db[0].outcome, "default_stage") or latest_in_db[0].outcome
+				update_fields["status"] = st
+
+		# 2. Update next_follow_up_date if provided
+		if getattr(self, "next_follow_up_date", None):
+			update_fields["next_follow_up_date"] = self.next_follow_up_date
+			if frappe.db.has_column("Opportunity", "expected_closing"):
+				update_fields["expected_closing"] = self.next_follow_up_date
+
+		if update_fields:
+			valid_updates = {f: v for f, v in update_fields.items() if frappe.db.has_column("Opportunity", f)}
+			if valid_updates:
+				frappe.db.set_value("Opportunity", self.opportunity, valid_updates, update_modified=True)
 
 	def on_cancel(self):
 		self.update_opportunity_stage_from_remaining()
@@ -199,22 +211,38 @@ class SalesMeetingRegister(Document):
 		self.update_opportunity_stage_from_remaining()
 
 	def update_opportunity_stage_from_remaining(self):
-		if not self.opportunity:
+		if not self.opportunity or not frappe.db.exists("Opportunity", self.opportunity):
 			return
 		latest_meeting = frappe.db.sql("""
-			SELECT name, outcome, creation
+			SELECT name, outcome, next_follow_up_date, creation
 			FROM `tabSales Meeting Register`
 			WHERE opportunity = %s AND name != %s AND docstatus < 2
 			ORDER BY creation DESC
 			LIMIT 1
-		""", (self.opportunity, self.name), as_dict=True)
+		""", (self.opportunity, self.name or ""), as_dict=True)
 
-		if latest_meeting and latest_meeting[0].outcome:
+		update_fields = {}
+		if latest_meeting:
 			target_outcome = latest_meeting[0].outcome
-			st = frappe.db.get_value("Ad Activity Outcome Master", target_outcome, "default_stage") or target_outcome
-			frappe.db.set_value("Opportunity", self.opportunity, "status", st)
+			if target_outcome:
+				st = frappe.db.get_value("Ad Activity Outcome Master", target_outcome, "default_stage") or target_outcome
+				update_fields["status"] = st
+			else:
+				update_fields["status"] = "Cold"
+
+			if latest_meeting[0].next_follow_up_date:
+				update_fields["next_follow_up_date"] = latest_meeting[0].next_follow_up_date
+				if frappe.db.has_column("Opportunity", "expected_closing"):
+					update_fields["expected_closing"] = latest_meeting[0].next_follow_up_date
+			else:
+				update_fields["next_follow_up_date"] = None
 		else:
-			frappe.db.set_value("Opportunity", self.opportunity, "status", "Cold")
+			update_fields["status"] = "Cold"
+			update_fields["next_follow_up_date"] = None
+
+		valid_updates = {f: v for f, v in update_fields.items() if frappe.db.has_column("Opportunity", f)}
+		if valid_updates:
+			frappe.db.set_value("Opportunity", self.opportunity, valid_updates, update_modified=True)
 
 	def on_submit(self):
 		"""Create Journal Entry (JV) upon workflow submission for travel claims"""

@@ -1,0 +1,1 @@
+news_crm.patches.backfill_executive_party_type

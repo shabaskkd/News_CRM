@@ -19,8 +19,7 @@
   "cb_1",
   "proposal_date",
   "valid_until",
-  "media_types",
-  "media_type",
+  "platform",
   "currency",
   "proposal_status",
   "is_finalized",
@@ -133,7 +132,7 @@
    "in_list_view": 1,
    "label": "Executive",
    "options": "Executive",
-   "read_only": 1,
+   "read_only": 0,
    "reqd": 1
   },
   {
@@ -153,18 +152,12 @@
    "label": "Valid Until"
   },
   {
-   "fieldname": "media_types",
+   "fieldname": "platform",
    "fieldtype": "Table MultiSelect",
-   "in_list_view": 1,
-   "label": "Media Types",
-   "options": "Ad Multi Media Type",
-   "read_only": 1
-  },
-  {
-   "fieldname": "media_type",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Media Type (Summary)"
+   "in_list_view": 0,
+   "in_standard_filter": 1,
+   "label": "Platform",
+   "options": "Opportunity Platform"
   },
   {
    "fieldname": "currency",
@@ -392,5 +385,5 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "default_print_format": "Combined Media Proposal Template"
+ "default_print_format": "Ad Proposal Template"
 }

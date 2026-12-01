@@ -5,7 +5,7 @@ from frappe.model.document import Document
 class AdProposal(Document):
 	def before_insert(self):
 		self.set_proposal_version()
-		self.sync_party_and_media_types()
+		self.sync_party_and_platform()
 
 	def set_proposal_version(self):
 		if self.opportunity:
@@ -17,13 +17,12 @@ class AdProposal(Document):
 		elif not self.proposal_version:
 			self.proposal_version = "V1"
 
-	def after_insert(self):
-		self.update_opportunity_stage()
-
 	def validate(self):
 		if not self.proposal_version:
 			self.set_proposal_version()
-		self.sync_party_and_media_types()
+		self.sync_party_and_platform()
+		if self.proposal_status in ["Finalized", "Accepted"]:
+			self.is_finalized = 1
 		if self.is_finalized and not self.is_new():
 			# Verify if document is locked
 			old_doc = self.get_doc_before_save()
@@ -33,7 +32,6 @@ class AdProposal(Document):
 
 		self.calculate_totals()
 		self.evaluate_discount_approval()
-		self.update_opportunity_stage()
 
 	def on_submit(self):
 		if self.proposal_status in ["Draft", "Pending Approval", "Approved"]:
@@ -41,7 +39,46 @@ class AdProposal(Document):
 			self.db_set("proposal_status", "Sent")
 		self.update_opportunity_stage()
 
-	def sync_party_and_media_types(self):
+	def on_cancel(self):
+		self.revert_opportunity_stage()
+
+	def revert_opportunity_stage(self):
+		if not self.opportunity:
+			return
+		other_submitted = frappe.db.get_value("Ad Proposal", {
+			"opportunity": self.opportunity,
+			"name": ["!=", self.name],
+			"docstatus": 1
+		}, "name")
+		if other_submitted:
+			frappe.db.set_value("Opportunity", self.opportunity, "status", "Proposal Sent")
+			return
+
+		latest_meeting = frappe.db.sql("""
+			SELECT outcome
+			FROM `tabSales Meeting Register`
+			WHERE opportunity = %s AND docstatus < 2 AND outcome IS NOT NULL AND outcome != ""
+			ORDER BY creation DESC
+			LIMIT 1
+		""", (self.opportunity,), as_dict=True)
+		if latest_meeting and latest_meeting[0].outcome:
+			opp_meta = frappe.get_meta("Opportunity")
+			status_field = opp_meta.get_field("status")
+			status_options = [opt.strip() for opt in (status_field.options or "").split("\n") if opt.strip()]
+			st = latest_meeting[0].outcome
+			if st not in status_options and frappe.db.exists("Ad Activity Outcome Master", st):
+				mapped = frappe.db.get_value("Ad Activity Outcome Master", st, "default_stage")
+				if mapped:
+					st = mapped
+			frappe.db.set_value("Opportunity", self.opportunity, "status", st)
+		else:
+			frappe.db.set_value("Opportunity", self.opportunity, "status", "Cold")
+
+	@property
+	def media_type(self):
+		return ", ".join([p.platform for p in self.get("platform", [])]) or "Television"
+
+	def sync_party_and_platform(self):
 		if self.opportunity:
 			opp = frappe.db.get_value("Opportunity", self.opportunity, ["party_type", "marketing_client", "marketing_agency", "customer", "party_name", "executive", "company"], as_dict=True)
 			if opp:
@@ -65,32 +102,28 @@ class AdProposal(Document):
 				self.client_logo = frappe.db.get_value("Customer", self.customer, "image")
 			if not self.client_logo and self.agency:
 				self.client_logo = frappe.db.get_value("Marketing Agency", self.agency, "logo") or frappe.db.get_value("Agency", self.agency, "logo")
-			if not self.client_logo and self.executive:
-				self.client_logo = frappe.db.get_value("Executive", self.executive, "logo")
 
-		if not self.get("media_types") and self.opportunity:
+		if not self.get("platform") and self.opportunity:
 			opp_doc = frappe.get_doc("Opportunity", self.opportunity)
-			for mt in opp_doc.get("media_types", []):
-				self.append("media_types", {"media_type": mt.media_type})
+			for p in (opp_doc.get("platform") or []):
+				self.append("platform", {"platform": p.platform})
 
-		if self.party_type == "Client" and self.client:
-			self.customer = self.client
-		elif self.party_type == "Agency" and self.agency:
-			self.customer = self.agency
-
-		if self.get("media_types"):
-			self.media_type = ", ".join([m.media_type for m in self.media_types if m.media_type])
-		elif self.media_type and not self.get("media_types"):
-			self.append("media_types", {"media_type": self.media_type})
+		# Only assign customer if an actual ERPNext Customer exists
+		party = self.client if self.party_type == "Client" else self.agency
+		if party and frappe.db.exists("Customer", party):
+			self.customer = party
+		elif self.customer and not frappe.db.exists("Customer", self.customer):
+			self.customer = None
 
 		if not self.tv_required and not self.digital_required and not self.event_required:
-			types_str = " ".join([m.media_type for m in self.get("media_types", []) if m.media_type])
-			if "Television" in types_str or "TV" in types_str:
-				self.tv_required = 1
-			if "Digital" in types_str:
-				self.digital_required = 1
-			if "Event" in types_str:
-				self.event_required = 1
+			platforms = [str(getattr(p, "platform", p) or "").lower() for p in (self.get("platform") or [])]
+			for p in platforms:
+				if any(k in p for k in ["tv", "television", "time sales"]):
+					self.tv_required = 1
+				if any(k in p for k in ["digital", "website", "online"]):
+					self.digital_required = 1
+				if "event" in p:
+					self.event_required = 1
 
 		if self.company:
 			comp_currency = frappe.get_cached_value("Company", self.company, "default_currency")

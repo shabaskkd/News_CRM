@@ -9,7 +9,13 @@
   "office_unit_name",
   "branch",
   "region",
-  "disabled"
+  "disabled",
+  "heads_section",
+  "tv_head",
+  "cb_heads_1",
+  "digital_head",
+  "cb_heads_2",
+  "event_head"
  ],
  "fields": [
   {
@@ -45,11 +51,48 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "label": "Disabled"
+  },
+  {
+   "fieldname": "heads_section",
+   "fieldtype": "Section Break",
+   "label": "Heads"
+  },
+  {
+   "fieldname": "tv_head",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "TV Head",
+   "options": "Executive"
+  },
+  {
+   "fieldname": "cb_heads_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "digital_head",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Digital Head",
+   "options": "Executive"
+  },
+  {
+   "fieldname": "cb_heads_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "event_head",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Event Head",
+   "options": "Executive"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-01 11:00:00.000000",
+ "modified": "2026-10-31 20:30:00.000000",
  "modified_by": "Administrator",
  "module": "News CRM",
  "name": "Office Unit",
@@ -68,7 +111,7 @@
    "write": 1
   }
  ],
- "search_fields": "office_unit_name, branch, region",
+ "search_fields": "office_unit_name, branch, region, tv_head, digital_head, event_head",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

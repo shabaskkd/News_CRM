@@ -38,11 +38,11 @@
   },
   {
    "fieldname": "media_type",
-   "fieldtype": "Link",
+   "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Delivery Media Type",
-   "options": "Ad Media Type Master",
+   "options": "TV\nDigital\nEvent\nTelevision",
    "reqd": 1
   },
   {

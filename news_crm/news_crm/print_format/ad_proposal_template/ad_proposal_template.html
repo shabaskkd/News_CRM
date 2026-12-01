@@ -1,0 +1,374 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  .proposal-container {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    background-color: #ffffff;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 30px;
+    line-height: 1.5;
+    box-sizing: border-box;
+  }
+
+  .header-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-bottom: 2px solid #0284c7;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+  }
+
+  .meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin-bottom: 24px;
+    font-size: 12px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 20px 0 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .deliverables-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    margin-bottom: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .deliverables-table th {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 8px 10px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .deliverables-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+  }
+
+  .deliverables-table tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  .summary-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-top: 24px;
+    margin-bottom: 24px;
+    gap: 20px;
+  }
+
+  .totals-card {
+    width: 44%;
+    background: #ffffff;
+    border: 1.5px solid #0284c7;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 12px;
+  }
+
+  .totals-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .net-total-row {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1.5px solid #0284c7;
+    padding-top: 8px;
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0284c7;
+  }
+
+  .terms-section {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 14px;
+    margin-top: 24px;
+    font-size: 10px;
+    color: #64748b;
+    line-height: 1.5;
+  }
+
+  .signature-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 40px;
+    page-break-inside: avoid;
+  }
+
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm 15mm;
+    }
+    .proposal-container {
+      max-width: 100% !important;
+      padding: 0 !important;
+    }
+    .page-break {
+      page-break-after: always;
+      break-after: page;
+    }
+  }
+</style>
+
+{%- macro get_img_src(img_path) -%}{%- if img_path -%}{%- if img_path.startswith('http://') or img_path.startswith('https://') or img_path.startswith('data:') -%}{{ img_path }}{%- elif img_path.startswith('/') -%}http://127.0.0.1:8000{{ img_path }}{%- else -%}http://127.0.0.1:8000/{{ img_path }}{%- endif -%}{%- endif -%}{%- endmacro -%}
+
+<div class="proposal-container">
+  {% set company_doc = frappe.get_doc("Company", doc.company) if doc.company else None %}
+  {% set company_logo = (company_doc.logo_for_printing or company_doc.company_logo) if company_doc else None %}
+  {% set client_doc = frappe.get_doc("Marketing Client", doc.client) if (doc.client and frappe.db.exists("Marketing Client", doc.client)) else (frappe.get_doc("Customer", doc.customer) if (doc.customer and frappe.db.exists("Customer", doc.customer)) else None) %}
+  {% set client_logo_file = doc.client_logo or (client_doc.logo if client_doc and client_doc.get("logo") else None) %}
+
+  <!-- Header: Company & Client Info -->
+  <table class="header-table">
+    <tr>
+      <!-- Company Information -->
+      <td style="width: 50%; vertical-align: top; padding-right: 16px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+          {% if company_logo %}
+            <img src="{{ get_img_src(company_logo) }}" style="max-height: 48px; max-width: 140px; object-fit: contain;" />
+          {% else %}
+            <span style="font-size: 20px; font-weight: 800; color: #0284c7;">{{ doc.company or "MEDIAONE" }}</span>
+          {% endif %}
+        </div>
+        <div style="font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 4px;">{{ doc.company or "Madhyamam Broadcasting Limited" }}</div>
+        <div style="font-size: 11px; color: #475569; line-height: 1.4;">
+          {% if company_doc and company_doc.phone_no %}<span><strong>Tel:</strong> {{ company_doc.phone_no }}</span> &bull; {% endif %}
+          {% if company_doc and company_doc.email %}<span><strong>Email:</strong> {{ company_doc.email }}</span><br>{% endif %}
+          {% if company_doc and company_doc.website %}<span><strong>Web:</strong> {{ company_doc.website }}</span><br>{% endif %}
+          {% if company_doc and company_doc.tax_id %}<span><strong>GSTIN:</strong> {{ company_doc.tax_id }}</span>{% endif %}
+        </div>
+      </td>
+
+      <!-- Client / Advertiser Information -->
+      <td style="width: 50%; vertical-align: top; padding-left: 16px; border-left: 1px solid #e2e8f0;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase;">Client / Advertiser</div>
+            <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin: 2px 0 4px 0;">{{ doc.client or doc.customer or "Valued Client" }}</div>
+            {% if doc.agency %}
+              <div style="font-size: 11px; color: #0284c7; font-weight: 600;">Agency: {{ doc.agency }}</div>
+            {% endif %}
+          </div>
+          {% if client_logo_file %}
+            <img src="{{ get_img_src(client_logo_file) }}" style="max-height: 44px; max-width: 100px; object-fit: contain;" />
+          {% endif %}
+        </div>
+        <div style="font-size: 11px; color: #475569; line-height: 1.4; margin-top: 4px;">
+          {% if client_doc and client_doc.contact_person %}<div><strong>Contact:</strong> {{ client_doc.contact_person }}</div>{% endif %}
+          {% if client_doc and client_doc.phone %}<span><strong>Phone:</strong> {{ client_doc.phone }}</span> &bull; {% endif %}
+          {% if client_doc and client_doc.email %}<span><strong>Email:</strong> {{ client_doc.email }}</span><br>{% endif %}
+          {% if client_doc and (client_doc.gstin or client_doc.tax_id) %}<span><strong>Tax ID / GSTIN:</strong> {{ client_doc.gstin or client_doc.tax_id }}</span>{% endif %}
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- Proposal Meta Bar -->
+  <div class="meta-bar">
+    <div>
+      <span style="color: #64748b;">Proposal No:</span>
+      <strong style="color: #0284c7;">{{ doc.name }}</strong>
+      <span style="background: #e2e8f0; color: #334155; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px; margin-left: 6px;">{{ doc.proposal_version or "V1" }}</span>
+    </div>
+    <div>
+      <span style="color: #64748b;">Date:</span>
+      <strong style="color: #0f172a;">{{ frappe.utils.formatdate(doc.proposal_date) }}</strong>
+    </div>
+    <div>
+      <span style="color: #64748b;">Valid Until:</span>
+      <strong style="color: #0f172a;">{{ frappe.utils.formatdate(doc.valid_until) if doc.valid_until else "30 Days from issue" }}</strong>
+    </div>
+    <div>
+      <span style="color: #64748b;">Executive:</span>
+      <strong style="color: #0f172a;">{{ doc.executive or "Commercial Desk" }}</strong>
+    </div>
+  </div>
+
+  <!-- Television Deliverables -->
+  {% if doc.tv_items %}
+  <div class="section-title">📺 Television Commercial Deliverables</div>
+  <table class="deliverables-table">
+    <thead>
+      <tr>
+        <th>TV Property</th>
+        <th>Program / Slot</th>
+        <th style="text-align: center;">Days</th>
+        <th style="text-align: center;">Spots/Day</th>
+        <th style="text-align: center;">Duration</th>
+        <th style="text-align: right;">Rate (₹)</th>
+        <th style="text-align: center;">Disc %</th>
+        <th style="text-align: right;">Amount (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in doc.tv_items %}
+      <tr>
+        <td style="font-weight: 700; color: #0f172a;">{{ it.property }}</td>
+        <td>{{ it.program or it.time_slot or "-" }}</td>
+        <td style="text-align: center;">{{ it.number_of_days or 1 }}</td>
+        <td style="text-align: center;">{{ it.number_of_spots or 1 }}</td>
+        <td style="text-align: center;">{{ it.duration_seconds or 10 }}s</td>
+        <td style="text-align: right; font-family: monospace;">{{ frappe.utils.fmt_money(it.standard_rate or 0) }}</td>
+        <td style="text-align: center;">{{ it.discount_percentage or 0 }}%</td>
+        <td style="text-align: right; font-weight: 700; color: #0284c7; font-family: monospace;">{{ frappe.utils.fmt_money(it.amount or 0) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <!-- Digital Deliverables -->
+  {% if doc.digital_items %}
+  <div class="section-title">🌐 Digital Media Deliverables</div>
+  <table class="deliverables-table">
+    <thead>
+      <tr style="background: #065f46;">
+        <th>Digital Property</th>
+        <th>Platform & Category</th>
+        <th style="text-align: center;">Quantity / Duration</th>
+        <th style="text-align: right;">Rate (₹)</th>
+        <th style="text-align: center;">Disc %</th>
+        <th style="text-align: right;">Amount (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in doc.digital_items %}
+      <tr>
+        <td style="font-weight: 700; color: #0f172a;">{{ it.property }}</td>
+        <td>{{ ((it.platform or "") ~ " " ~ (it.digital_category or "")).strip() or "-" }}</td>
+        <td style="text-align: center;">{{ (it.quantity ~ " Qty / " ~ it.number_of_days ~ " Days") if it.number_of_days else (it.number_of_months ~ " Months") }}</td>
+        <td style="text-align: right; font-family: monospace;">{{ frappe.utils.fmt_money(it.standard_rate or 0) }}</td>
+        <td style="text-align: center;">{{ it.discount_percentage or 0 }}%</td>
+        <td style="text-align: right; font-weight: 700; color: #059669; font-family: monospace;">{{ frappe.utils.fmt_money(it.amount or 0) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <!-- Event Deliverables -->
+  {% if doc.event_items %}
+  <div class="section-title">🎪 Ground Event Deliverables</div>
+  <table class="deliverables-table">
+    <thead>
+      <tr style="background: #92400e;">
+        <th>Event Property</th>
+        <th>Event / Package</th>
+        <th style="text-align: center;">Quantity</th>
+        <th style="text-align: right;">Rate (₹)</th>
+        <th style="text-align: center;">Disc %</th>
+        <th style="text-align: right;">Amount (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in doc.event_items %}
+      <tr>
+        <td style="font-weight: 700; color: #0f172a;">{{ it.property }}</td>
+        <td>{{ it.event or "-" }}</td>
+        <td style="text-align: center;">{{ it.quantity or 1 }}</td>
+        <td style="text-align: right; font-family: monospace;">{{ frappe.utils.fmt_money(it.standard_rate or 0) }}</td>
+        <td style="text-align: center;">{{ it.discount_percentage or 0 }}%</td>
+        <td style="text-align: right; font-weight: 700; color: #d97706; font-family: monospace;">{{ frappe.utils.fmt_money(it.amount or 0) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <!-- Commercial Investment Summary -->
+  <div class="summary-box">
+    <!-- Left: Amount in Words -->
+    <div style="width: 52%; font-size: 11px; color: #475569;">
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px;">
+        <div style="color: #64748b; font-size: 10px; font-weight: 700; text-transform: uppercase;">Total Campaign Investment in Words:</div>
+        <div style="font-weight: 700; color: #0f172a; font-size: 13px; margin-top: 4px;">
+          {{ frappe.utils.money_in_words(doc.final_amount or doc.total_rate_amount or 0) }}
+        </div>
+        <div style="font-size: 10px; color: #64748b; margin-top: 8px;">
+          * Rates quoted are subject to official confirmation and contract execution.
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Financial Breakdown -->
+    <div class="totals-card">
+      <div class="totals-row">
+        <span style="color: #64748b;">Gross Total:</span>
+        <strong style="font-family: monospace; color: #0f172a;">₹{{ frappe.utils.fmt_money(doc.total_rate_amount or 0) }}</strong>
+      </div>
+      {% if doc.total_discount_amount %}
+      <div class="totals-row">
+        <span style="color: #64748b;">Discount ({{ (doc.overall_discount_percentage or 0) | round(2) }}%):</span>
+        <strong style="color: #dc2626; font-family: monospace;">-₹{{ frappe.utils.fmt_money(doc.total_discount_amount) }}</strong>
+      </div>
+      {% endif %}
+      {% if doc.tax_amount %}
+      <div class="totals-row">
+        <span style="color: #64748b;">Tax Amount:</span>
+        <strong style="font-family: monospace; color: #0f172a;">₹{{ frappe.utils.fmt_money(doc.tax_amount) }}</strong>
+      </div>
+      {% endif %}
+      <div class="net-total-row">
+        <span>Net Total:</span>
+        <span style="font-family: monospace;">₹{{ frappe.utils.fmt_money(doc.final_amount or doc.total_rate_amount or 0) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms & Conditions -->
+  {% if doc.terms_and_conditions or doc.notes %}
+  <div class="terms-section">
+    <div style="font-weight: 700; color: #0f172a; text-transform: uppercase; margin-bottom: 4px;">Terms & Conditions</div>
+    <div>{{ doc.terms_and_conditions or doc.notes }}</div>
+  </div>
+  {% endif %}
+
+  <!-- Signatures -->
+  <table class="signature-table">
+    <tr>
+      <td style="width: 45%; text-align: center; vertical-align: top;">
+        <div style="border-top: 1.5px dashed #94a3b8; padding-top: 8px; font-size: 11px; color: #334155;">
+          <strong style="color: #0f172a; display: block; font-size: 12px;">Authorized Signatory</strong>
+          {{ doc.company or "MediaOne TV" }}
+        </div>
+      </td>
+      <td style="width: 10%;"></td>
+      <td style="width: 45%; text-align: center; vertical-align: top;">
+        <div style="border-top: 1.5px dashed #94a3b8; padding-top: 8px; font-size: 11px; color: #334155;">
+          <strong style="color: #0f172a; display: block; font-size: 12px;">Client / Agency Acceptance</strong>
+          {{ doc.client or doc.customer or "Client Representative" }} (Seal & Signature)
+        </div>
+      </td>
+    </tr>
+  </table>
+</div>
+

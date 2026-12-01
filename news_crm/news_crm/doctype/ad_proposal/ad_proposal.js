@@ -33,10 +33,10 @@ frappe.ui.form.on('Ad Proposal', {
 					ro.customer = frm.doc.customer;
 					ro.executive = frm.doc.executive;
 					ro.total_ro_amount = frm.doc.final_amount;
-					if (frm.doc.media_types && frm.doc.media_types.length) {
-						frm.doc.media_types.forEach(m => {
-							let row = frappe.model.add_child(ro, 'media_types');
-							row.media_type = m.media_type;
+					if (frm.doc.platform && frm.doc.platform.length) {
+						frm.doc.platform.forEach(p => {
+							let row = frappe.model.add_child(ro, 'platform');
+							row.platform = p.platform;
 						});
 					}
 					frappe.set_route('Form', 'Ad Release Order', ro.name);
@@ -110,26 +110,25 @@ frappe.ui.form.on('Ad Proposal', {
 
 				if (opp.executive) frm.set_value('executive', opp.executive);
 
-				if (opp.media_types && opp.media_types.length) {
-					frm.clear_table('media_types');
-					let mt_names = [];
-					opp.media_types.forEach(m => {
-						let row = frm.add_child('media_types');
-						row.media_type = m.media_type;
-						mt_names.push(m.media_type);
+				if (opp.platform && opp.platform.length) {
+					frm.clear_table('platform');
+					opp.platform.forEach(p => {
+						let row = frm.add_child('platform');
+						row.platform = p.platform;
 					});
-					let combined_mt = mt_names.join(', ');
-					frm.set_value('media_type', combined_mt);
-					frm.refresh_field('media_types');
+					frm.refresh_field('platform');
 
-					frm.set_value('tv_required', (combined_mt.includes('Television') || combined_mt.includes('TV')) ? 1 : 0);
-					frm.set_value('digital_required', combined_mt.includes('Digital') ? 1 : 0);
-					frm.set_value('event_required', combined_mt.includes('Event') ? 1 : 0);
-				} else if (opp.media_type) {
-					frm.set_value('media_type', opp.media_type);
-					frm.set_value('tv_required', (opp.media_type.includes('Television') || opp.media_type.includes('TV')) ? 1 : 0);
-					frm.set_value('digital_required', opp.media_type.includes('Digital') ? 1 : 0);
-					frm.set_value('event_required', opp.media_type.includes('Event') ? 1 : 0);
+					let platform_str = opp.platform.map(p => (p.platform || '').toLowerCase()).join(' ');
+					let is_tv = platform_str.includes('tv') || platform_str.includes('television') || platform_str.includes('time sales');
+					let is_digital = platform_str.includes('digital') || platform_str.includes('website') || platform_str.includes('online');
+					let is_event = platform_str.includes('event');
+
+					frm.set_value('tv_required', is_tv ? 1 : 0);
+					frm.set_value('digital_required', is_digital ? 1 : 0);
+					frm.set_value('event_required', is_event ? 1 : 0);
+				} else {
+					frm.clear_table('platform');
+					frm.refresh_field('platform');
 				}
 				toggle_media_sections(frm);
 			});
@@ -189,13 +188,7 @@ frappe.ui.form.on('Ad Proposal', {
 		}
 	},
 	executive: function(frm) {
-		if (frm.doc.executive && !frm.doc.client_logo) {
-			frappe.db.get_value('Executive', frm.doc.executive, 'logo', (r) => {
-				if (r && r.logo) {
-					frm.set_value('client_logo', r.logo);
-				}
-			});
-		}
+		// Executive selected
 	}
 });
 

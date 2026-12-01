@@ -9,6 +9,12 @@
   "region_name",
   "description",
   "disabled",
+  "heads_section",
+  "tv_head",
+  "cb_heads_1",
+  "digital_head",
+  "cb_heads_2",
+  "event_head",
   "companies_section",
   "companies"
  ],
@@ -35,6 +41,43 @@
    "label": "Disabled"
   },
   {
+   "fieldname": "heads_section",
+   "fieldtype": "Section Break",
+   "label": "Heads"
+  },
+  {
+   "fieldname": "tv_head",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "TV Head",
+   "options": "Executive"
+  },
+  {
+   "fieldname": "cb_heads_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "digital_head",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Digital Head",
+   "options": "Executive"
+  },
+  {
+   "fieldname": "cb_heads_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "event_head",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Event Head",
+   "options": "Executive"
+  },
+  {
    "fieldname": "companies_section",
    "fieldtype": "Section Break",
    "label": "Companies"
@@ -48,7 +91,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-29 16:20:00.000000",
+ "modified": "2026-10-31 20:30:00.000000",
  "modified_by": "Administrator",
  "module": "News CRM",
  "name": "Region",
@@ -67,7 +110,7 @@
    "write": 1
   }
  ],
- "search_fields": "region_name",
+ "search_fields": "region_name, tv_head, digital_head, event_head",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

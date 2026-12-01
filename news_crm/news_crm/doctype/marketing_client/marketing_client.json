@@ -13,6 +13,7 @@
   "marketing_client_name",
   "category",
   "status",
+  "disabled",
   "tax_id",
   "column_break_contact",
   "contact_person",
@@ -94,6 +95,13 @@
    "label": "Status",
    "options": "Active\nInactive",
    "default": "Active",
+   "in_standard_filter": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
    "in_standard_filter": 1
   },
   {

@@ -3,6 +3,5 @@
 
 from frappe.model.document import Document
 
-
-class AdMultiMediaType(Document):
+class OpportunityPlatform(Document):
 	pass

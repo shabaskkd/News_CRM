@@ -34,10 +34,37 @@ class AdBookingOrder(Document):
 				if not self.total_bo_amount and ro.total_ro_amount:
 					self.total_bo_amount = ro.total_ro_amount
 
-			if not self.get("media_types"):
+			if not self.get("platform"):
 				ro_doc = frappe.get_doc("Ad Release Order", self.release_order)
-				for mt in ro_doc.get("media_types", []):
-					self.append("media_types", {"media_type": mt.media_type})
+				if getattr(ro_doc, "platform", None):
+					for p in ro_doc.platform:
+						self.append("platform", {"platform": p.platform})
+
+		elif self.proposal_reference:
+			prop = frappe.db.get_value("Ad Proposal", self.proposal_reference, [
+				"opportunity", "party_type", "client", "agency", "customer", "executive", "final_amount"
+			], as_dict=True)
+			if prop:
+				if not self.opportunity and prop.opportunity:
+					self.opportunity = prop.opportunity
+				if not self.party_type and prop.party_type:
+					self.party_type = prop.party_type
+				if not self.client and prop.client:
+					self.client = prop.client
+				if not self.agency and prop.agency:
+					self.agency = prop.agency
+				if not self.customer and prop.customer:
+					self.customer = prop.customer
+				if not self.executive and prop.executive:
+					self.executive = prop.executive
+				if not self.total_bo_amount and prop.final_amount:
+					self.total_bo_amount = prop.final_amount
+
+			if not self.get("platform"):
+				prop_doc = frappe.get_doc("Ad Proposal", self.proposal_reference)
+				if getattr(prop_doc, "platform", None):
+					for p in prop_doc.platform:
+						self.append("platform", {"platform": p.platform})
 
 		elif self.opportunity:
 			opp = frappe.db.get_value("Opportunity", self.opportunity, [
@@ -55,15 +82,26 @@ class AdBookingOrder(Document):
 				if not self.executive and opp.get("executive"):
 					self.executive = opp.executive
 
-			if not self.get("media_types"):
+			if not self.get("platform"):
 				opp_doc = frappe.get_doc("Opportunity", self.opportunity)
-				for mt in opp_doc.get("media_types", []):
-					self.append("media_types", {"media_type": mt.media_type})
+				if getattr(opp_doc, "platform", None):
+					for p in opp_doc.platform:
+						self.append("platform", {"platform": p.platform})
 
-		if self.party_type == "Client" and self.client:
-			self.customer = self.client
-		elif self.party_type == "Agency" and self.agency:
-			self.customer = self.agency
+		# Only assign customer if an actual ERPNext Customer exists
+		party = self.client if self.party_type == "Client" else self.agency
+		if party and frappe.db.exists("Customer", party):
+			self.customer = party
+		elif self.customer and not frappe.db.exists("Customer", self.customer):
+			self.customer = None
+
+	@property
+	def media_types(self):
+		return ", ".join([p.platform for p in self.get("platform", []) if getattr(p, "platform", None)])
+
+	@property
+	def media_type(self):
+		return self.media_types
 
 	def on_update(self):
 		self.update_opportunity_stage()

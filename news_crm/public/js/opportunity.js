@@ -12,17 +12,17 @@ frappe.ui.form.on('Opportunity', {
             'source',
             'opportunity_owner',
             'sales_stage',
-            'opportunity_amount',
-            'media_type'
+            'opportunity_amount'
         ];
         fields_to_unreq.forEach(f => frm.set_df_property(f, 'reqd', 0));
     },
     onload: function(frm) {
-        frm.set_df_property('media_type', 'reqd', 0);
         frm.set_df_property('company', 'read_only', 1);
         frm.set_df_property('company', 'reqd', 1);
         frm.set_df_property('status', 'read_only', 1);
-        frm.set_df_property('region', 'read_only', 1);
+        frm.set_df_property('office_unit', 'read_only', 0);
+        frm.set_df_property('branch', 'read_only', 0);
+        frm.set_df_property('region', 'read_only', 0);
         frm.set_df_property('utm_analytics_section', 'hidden', 1);
         if (frm.is_new() && (!frm.doc.status || frm.doc.status === 'Open')) {
             frm.set_value('status', 'Cold');
@@ -50,7 +50,7 @@ frappe.ui.form.on('Opportunity', {
                     }
                 }
             });
-        } else if (frm.doc.executive && !frm.doc.region) {
+        } else if (frm.doc.executive && (!frm.doc.region || !frm.doc.office_unit || !frm.doc.branch)) {
             frm.trigger('executive');
         }
     },
@@ -76,8 +76,7 @@ frappe.ui.form.on('Opportunity', {
             'source',
             'opportunity_owner',
             'sales_stage',
-            'opportunity_amount',
-            'media_type'
+            'opportunity_amount'
         ];
         fields_to_unreq.forEach(f => frm.set_df_property(f, 'reqd', 0));
 
@@ -179,26 +178,50 @@ frappe.ui.form.on('Opportunity', {
     },
     executive: function(frm) {
         if (frm.doc.executive) {
-            frappe.db.get_value('Executive', frm.doc.executive, ['region', 'office_unit', 'branch', 'employee']).then(r => {
-                if (r && r.message && r.message.region) {
-                    frm.set_value('region', r.message.region);
-                }
-                if (r && r.message && r.message.employee && !frm.doc.company) {
-                    frappe.db.get_value('Employee', r.message.employee, 'company').then(cr => {
-                        if (cr && cr.message && cr.message.company && !frm.doc.company) {
-                            frm.set_value('company', cr.message.company);
-                        }
-                    });
+            frappe.db.get_value('Executive', frm.doc.executive, ['office_unit', 'branch', 'region', 'employee']).then(r => {
+                if (r && r.message) {
+                    if (r.message.office_unit) frm.set_value('office_unit', r.message.office_unit);
+                    if (r.message.branch) frm.set_value('branch', r.message.branch);
+                    if (r.message.region) frm.set_value('region', r.message.region);
+                    if (r.message.employee && !frm.doc.company) {
+                        frappe.db.get_value('Employee', r.message.employee, 'company').then(cr => {
+                            if (cr && cr.message && cr.message.company && !frm.doc.company) {
+                                frm.set_value('company', cr.message.company);
+                            }
+                        });
+                    }
                 }
             });
         } else {
+            frm.set_value('office_unit', '');
+            frm.set_value('branch', '');
             frm.set_value('region', '');
+        }
+    },
+    office_unit: function(frm) {
+        if (frm.doc.office_unit) {
+            frappe.db.get_value('Office Unit', frm.doc.office_unit, ['branch', 'region']).then(r => {
+                if (r && r.message) {
+                    if (r.message.branch) frm.set_value('branch', r.message.branch);
+                    if (r.message.region) frm.set_value('region', r.message.region);
+                }
+            });
+        }
+    },
+    branch: function(frm) {
+        if (frm.doc.branch) {
+            frappe.db.get_value('Branch', frm.doc.branch, 'region').then(r => {
+                if (r && r.message && r.message.region) {
+                    frm.set_value('region', r.message.region);
+                }
+            });
         }
     },
     status: function(frm) {
         setup_reopen_button(frm);
     },
     customer: function(frm) {
+        // If customer is manually set, sync party_name
         if (frm.doc.customer) {
             frm.set_value('opportunity_from', 'Customer');
             frm.set_value('party_name', frm.doc.customer);
@@ -220,51 +243,25 @@ frappe.ui.form.on('Opportunity', {
     },
     marketing_client: function(frm) {
         if (frm.doc.party_type === 'Client' && frm.doc.marketing_client) {
-            frm.set_value('customer', frm.doc.marketing_client);
+            // Point opportunity_from and party_name directly to Marketing Client so ERPNext onload succeeds
+            // without calling get_party_details for Customer!
+            frm.set_value('opportunity_from', 'Marketing Client');
             frm.set_value('party_name', frm.doc.marketing_client);
             frm.set_value('customer_name', frm.doc.marketing_client);
-            frm.set_value('opportunity_from', 'Customer');
+            frm.set_value('title', frm.doc.marketing_client);
         }
     },
     marketing_agency: function(frm) {
         if (frm.doc.party_type === 'Agency' && frm.doc.marketing_agency) {
-            frm.set_value('customer', frm.doc.marketing_agency);
+            // Point opportunity_from and party_name directly to Marketing Agency so ERPNext onload succeeds
+            // without calling get_party_details for Customer!
+            frm.set_value('opportunity_from', 'Marketing Agency');
             frm.set_value('party_name', frm.doc.marketing_agency);
             frm.set_value('customer_name', frm.doc.marketing_agency);
-            frm.set_value('opportunity_from', 'Customer');
+            frm.set_value('title', frm.doc.marketing_agency);
         }
     },
-    media_types: function(frm) {
-        frm.set_df_property('media_type', 'reqd', 0);
-        sync_media_type_summary(frm);
-    },
-    before_save: function(frm) {
-        frm.set_df_property('media_type', 'reqd', 0);
-        sync_media_type_summary(frm);
-    },
-    validate: function(frm) {
-        frm.set_df_property('media_type', 'reqd', 0);
-        sync_media_type_summary(frm);
-    }
 });
-
-frappe.ui.form.on('Ad Multi Media Type', {
-    media_type: function(frm, cdt, cdn) {
-        sync_media_type_summary(frm);
-    },
-    media_types_remove: function(frm) {
-        sync_media_type_summary(frm);
-    }
-});
-
-function sync_media_type_summary(frm) {
-    if (frm.doc.media_types && frm.doc.media_types.length) {
-        let types = frm.doc.media_types.map(m => m.media_type).filter(Boolean);
-        frm.set_value('media_type', types.join(', '));
-    } else {
-        frm.set_value('media_type', '');
-    }
-}
 
 function render_opportunity_stream(frm) {
     if (!frm || frm.is_new() || !frm.doc.name || !frm.fields_dict.activity_html) return;
@@ -335,8 +332,13 @@ function render_opportunity_stream(frm) {
                                                 <div class="small text-muted mt-1">
                                                     <i class="fa fa-clock-o mr-1"></i>${a.activity_datetime || '-'} | <i class="fa fa-user mr-1"></i>${a.executive || '-'}
                                                 </div>
-                                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                                <div class="d-flex justify-content-between align-items-center mt-1 flex-wrap" style="gap: 4px;">
                                                     <span class="badge badge-secondary" style="font-size: 10px;">${a.outcome || '-'}</span>
+                                                    ${a.next_follow_up_date ? `
+                                                        <span class="badge badge-light border text-primary font-weight-bold" style="font-size: 10px;">
+                                                            <i class="fa fa-calendar mr-1"></i>Next: ${a.next_follow_up_date}
+                                                        </span>
+                                                    ` : ''}
                                                     ${a.departure_location || a.total_distance ? `
                                                         <span class="badge badge-warning" style="font-size: 10px;">
                                                             <i class="fa fa-car mr-1"></i>Trip
@@ -435,58 +437,58 @@ function render_opportunity_stream(frm) {
             // Bind Action Buttons
             container.find('.btn-new-meeting').on('click', function(e) {
                 e.preventDefault();
-                let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
-                party = party || frm.doc.customer || frm.doc.party_name;
+                let platforms_copy = (frm.doc.platform || []).map(p => ({ platform: p.platform }));
                 frappe.new_doc('Sales Meeting Register', {
                     opportunity: frm.doc.name,
                     party_type: frm.doc.party_type || 'Client',
                     client: frm.doc.marketing_client,
                     agency: frm.doc.marketing_agency,
-                    customer: party,
+                    customer: frm.doc.customer || '',
                     executive: frm.doc.executive,
+                    platform: platforms_copy,
                     activity_type: 'Call'
                 });
             });
 
             container.find('.btn-new-proposal').on('click', function(e) {
                 e.preventDefault();
-                let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
-                party = party || frm.doc.customer || frm.doc.party_name;
+                let platforms_copy = (frm.doc.platform || []).map(p => ({ platform: p.platform }));
                 frappe.new_doc('Ad Proposal', {
                     opportunity: frm.doc.name,
                     party_type: frm.doc.party_type || 'Client',
                     client: frm.doc.marketing_client,
                     agency: frm.doc.marketing_agency,
-                    customer: party,
-                    executive: frm.doc.executive
+                    customer: frm.doc.customer || '',
+                    executive: frm.doc.executive,
+                    platform: platforms_copy
                 });
             });
 
             container.find('.btn-new-ro').on('click', function(e) {
                 e.preventDefault();
-                let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
-                party = party || frm.doc.customer || frm.doc.party_name;
+                let platforms_copy = (frm.doc.platform || []).map(p => ({ platform: p.platform }));
                 frappe.new_doc('Ad Release Order', {
                     opportunity: frm.doc.name,
                     party_type: frm.doc.party_type || 'Client',
                     client: frm.doc.marketing_client,
                     agency: frm.doc.marketing_agency,
-                    customer: party,
-                    executive: frm.doc.executive
+                    customer: frm.doc.customer || '',
+                    executive: frm.doc.executive,
+                    platform: platforms_copy
                 });
             });
 
             container.find('.btn-new-bo').on('click', function(e) {
                 e.preventDefault();
-                let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
-                party = party || frm.doc.customer || frm.doc.party_name;
+                let platforms_copy = (frm.doc.platform || []).map(p => ({ platform: p.platform }));
                 frappe.new_doc('Ad Booking Order', {
                     opportunity: frm.doc.name,
                     party_type: frm.doc.party_type || 'Client',
                     client: frm.doc.marketing_client,
                     agency: frm.doc.marketing_agency,
-                    customer: party,
-                    executive: frm.doc.executive
+                    customer: frm.doc.customer || '',
+                    executive: frm.doc.executive,
+                    platform: platforms_copy
                 });
             });
         }
@@ -531,17 +533,18 @@ function setup_activity_tab_buttons(frm) {
     btn_html.find('.btn-act-meeting').on('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
-        let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
-        party = party || frm.doc.customer || frm.doc.party_name;
-        let media_types_copy = (frm.doc.media_types || []).map(m => ({ media_type: m.media_type }));
+        let platforms_copy = (frm.doc.platform || []).map(p => ({ platform: p.platform }));
         frappe.new_doc('Sales Meeting Register', {
             opportunity: frm.doc.name,
             party_type: frm.doc.party_type || 'Client',
             client: frm.doc.marketing_client,
             agency: frm.doc.marketing_agency,
-            customer: party,
+            customer: frm.doc.customer || '',
             executive: frm.doc.executive,
-            media_types: media_types_copy,
+            office_unit: frm.doc.office_unit,
+            branch: frm.doc.branch,
+            region: frm.doc.region,
+            platform: platforms_copy,
             activity_type: 'Offline Meeting'
         });
     });
@@ -549,52 +552,54 @@ function setup_activity_tab_buttons(frm) {
     btn_html.find('.btn-act-proposal').on('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
-        let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
-        party = party || frm.doc.customer || frm.doc.party_name;
-        let media_types_copy = (frm.doc.media_types || []).map(m => ({ media_type: m.media_type }));
+        let platforms_copy = (frm.doc.platform || []).map(p => ({ platform: p.platform }));
         frappe.new_doc('Ad Proposal', {
             opportunity: frm.doc.name,
             party_type: frm.doc.party_type || 'Client',
             client: frm.doc.marketing_client,
             agency: frm.doc.marketing_agency,
-            customer: party,
+            customer: frm.doc.customer || '',
             executive: frm.doc.executive,
-            media_type: frm.doc.media_type,
-            media_types: media_types_copy
+            office_unit: frm.doc.office_unit,
+            branch: frm.doc.branch,
+            region: frm.doc.region,
+            platform: platforms_copy
         });
     });
 
     btn_html.find('.btn-act-ro').on('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
-        let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
-        party = party || frm.doc.customer || frm.doc.party_name;
-        let media_types_copy = (frm.doc.media_types || []).map(m => ({ media_type: m.media_type }));
+        let platforms_copy = (frm.doc.platform || []).map(p => ({ platform: p.platform }));
         frappe.new_doc('Ad Release Order', {
             opportunity: frm.doc.name,
             party_type: frm.doc.party_type || 'Client',
             client: frm.doc.marketing_client,
             agency: frm.doc.marketing_agency,
-            customer: party,
+            customer: frm.doc.customer || '',
             executive: frm.doc.executive,
-            media_types: media_types_copy
+            office_unit: frm.doc.office_unit,
+            branch: frm.doc.branch,
+            region: frm.doc.region,
+            platform: platforms_copy
         });
     });
 
     btn_html.find('.btn-act-bo').on('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
-        let party = frm.doc.party_type === 'Agency' ? frm.doc.marketing_agency : frm.doc.marketing_client;
-        party = party || frm.doc.customer || frm.doc.party_name;
-        let media_types_copy = (frm.doc.media_types || []).map(m => ({ media_type: m.media_type }));
+        let platforms_copy = (frm.doc.platform || []).map(p => ({ platform: p.platform }));
         frappe.new_doc('Ad Booking Order', {
             opportunity: frm.doc.name,
             party_type: frm.doc.party_type || 'Client',
             client: frm.doc.marketing_client,
             agency: frm.doc.marketing_agency,
-            customer: party,
+            customer: frm.doc.customer || '',
             executive: frm.doc.executive,
-            media_types: media_types_copy
+            office_unit: frm.doc.office_unit,
+            branch: frm.doc.branch,
+            region: frm.doc.region,
+            platform: platforms_copy
         });
     });
 

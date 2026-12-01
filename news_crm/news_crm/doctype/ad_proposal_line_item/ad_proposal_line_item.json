@@ -31,10 +31,10 @@
   },
   {
    "fieldname": "media_type",
-   "fieldtype": "Link",
+   "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Media Type",
-   "options": "Ad Media Type Master",
+   "options": "TV\nDigital\nEvent\nTelevision",
    "columns": 2
   },
   {

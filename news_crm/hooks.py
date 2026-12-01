@@ -48,6 +48,6 @@ override_doctype_dashboards = {
 	"Opportunity": "news_crm.news_crm.opportunity_dashboard.get_data"
 }
 
-# Migration Hooks
-# ---------------
-after_migrate = "news_crm.news_crm.customer_validation.setup_crm_customizations"
+# Installation Hooks
+# ------------------
+after_install = "news_crm.news_crm.crm_setup.setup_crm_customizations"

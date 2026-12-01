@@ -10,7 +10,7 @@ def get_opportunity_summary(opportunity):
 	try:
 		activities = frappe.get_all("Sales Meeting Register", 
 			filters={"opportunity": opportunity},
-			fields=["name", "activity_type", "activity_datetime", "executive", "outcome", "notes", "departure_location", "destination_location", "total_distance"],
+			fields=["name", "activity_type", "activity_datetime", "executive", "outcome", "notes", "departure_location", "destination_location", "total_distance", "next_follow_up_date"],
 			order_by="activity_datetime desc"
 		)
 	except Exception as e:
@@ -57,6 +57,7 @@ def get_opportunity_summary(opportunity):
 			"customer": getattr(opp, "customer", None) or opp.party_name or getattr(opp, "customer_name", None),
 			"media_types": [m.media_type for m in opp.get("media_types", [])] if opp.get("media_types") else ([opp.media_type] if getattr(opp, "media_type", None) else []),
 			"media_type": getattr(opp, "media_type", None) or "Television",
+			"platform": [p.platform for p in opp.get("platform", [])] if opp.get("platform") else [],
 			"stage": opp.status,
 			"executive": getattr(opp, "executive", None) or opp.opportunity_owner
 		},

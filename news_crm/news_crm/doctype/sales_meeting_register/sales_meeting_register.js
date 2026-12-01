@@ -12,26 +12,35 @@ frappe.ui.form.on('Sales Meeting Register', {
             }).addClass('btn-primary');
         }
     },
+    after_save: function(frm) {
+        if (frm.doc.opportunity) {
+            frappe.show_alert({
+                message: __('Opportunity {0} status and follow-up date updated', [frm.doc.opportunity]),
+                indicator: 'green'
+            });
+        }
+    },
     opportunity: function(frm) {
         if (frm.doc.opportunity) {
             frappe.db.get_doc('Opportunity', frm.doc.opportunity).then(opp => {
                 if (opp.party_type) frm.set_value('party_type', opp.party_type);
                 if (opp.marketing_client) frm.set_value('client', opp.marketing_client);
                 if (opp.marketing_agency) frm.set_value('agency', opp.marketing_agency);
-                if (opp.customer) frm.set_value('customer', opp.customer);
-                else if (opp.party_name) frm.set_value('customer', opp.party_name);
 
                 if (opp.executive) frm.set_value('executive', opp.executive);
                 if (opp.company) frm.set_value('company', opp.company);
 
-                // Copy media_types from opportunity if any
-                if (opp.media_types && opp.media_types.length) {
-                    frm.clear_table('media_types');
-                    opp.media_types.forEach(m => {
-                        let row = frm.add_child('media_types');
-                        row.media_type = m.media_type;
+                // Copy platform from opportunity if any
+                if (opp.platform && opp.platform.length) {
+                    frm.clear_table('platform');
+                    opp.platform.forEach(p => {
+                        let row = frm.add_child('platform');
+                        row.platform = p.platform;
                     });
-                    frm.refresh_field('media_types');
+                    frm.refresh_field('platform');
+                } else if (!opp.platform || !opp.platform.length) {
+                    frm.clear_table('platform');
+                    frm.refresh_field('platform');
                 }
             });
         }
@@ -41,16 +50,6 @@ frappe.ui.form.on('Sales Meeting Register', {
             frm.trigger('travel_type');
         }
         calculate_meeting_bata(frm);
-    },
-    client: function(frm) {
-        if (frm.doc.party_type === 'Client' && frm.doc.client) {
-            frm.set_value('customer', frm.doc.client);
-        }
-    },
-    agency: function(frm) {
-        if (frm.doc.party_type === 'Agency' && frm.doc.agency) {
-            frm.set_value('customer', frm.doc.agency);
-        }
     },
     activity_type: function(frm) {
         if (frm.doc.activity_type === 'Offline Meeting') {

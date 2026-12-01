@@ -215,7 +215,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Media Masters & Settings",
-   "link_count": 5,
+   "link_count": 4,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -226,16 +226,6 @@
    "label": "Ad Property Master",
    "link_count": 0,
    "link_to": "Ad Property Master",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Ad Media Type Master",
-   "link_count": 0,
-   "link_to": "Ad Media Type Master",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
