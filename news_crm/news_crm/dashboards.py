@@ -3,6 +3,11 @@ import frappe
 @frappe.whitelist()
 def get_executive_dashboard(user=None):
 	"""Returns executive metrics: active customers, opportunities by status, followups, won/lost value, revenue, collection"""
+	frappe.has_permission("Opportunity", "read", throw=True)
+	frappe.has_permission("Sales Invoice", "read", throw=True)
+	frappe.has_permission("Sales Meeting Register", "read", throw=True)
+	frappe.has_permission("Ad Release Order", "read", throw=True)
+	frappe.has_permission("Ad Proposal", "read", throw=True)
 	if not user:
 		user = frappe.session.user
 
@@ -61,6 +66,8 @@ def get_executive_dashboard(user=None):
 @frappe.whitelist()
 def get_management_dashboard():
 	"""Returns management analytics: region-wise, media-wise revenue, conversion rates"""
+	frappe.has_permission("Ad Proposal", "read", throw=True)
+	frappe.has_permission("Opportunity", "read", throw=True)
 	media_revenue = frappe.db.sql("""
 		SELECT media_type, SUM(final_amount) as revenue
 		FROM `tabAd Proposal`
@@ -91,8 +98,10 @@ def get_management_dashboard():
 @frappe.whitelist()
 def get_scheduling_dashboard():
 	"""Returns scheduling inventory & telecast metrics"""
-	properties = frappe.get_all("Ad Property Master",
-		fields=["property_name", "media_type", "standard_rate", "status"]
+	frappe.has_permission("Ad Property Master", "read", throw=True)
+	properties = frappe.get_list("Ad Property Master",
+		fields=["property_name", "media_type", "standard_rate", "status"],
+		limit_page_length=200,
 	)
 
 	return {

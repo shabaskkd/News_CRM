@@ -15,7 +15,7 @@ def execute(filters=None):
 		FROM `tabAd Release Order` ro
 		JOIN `tabCustomer` customer ON customer.name = ro.agency
 		WHERE ro.ro_status IN ('Verified', 'Approved')
-		GROUP BY ro.agency
+		GROUP BY ro.agency, customer.customer_name
 		ORDER BY total_revenue DESC
 		LIMIT 20
 	""", as_dict=True)

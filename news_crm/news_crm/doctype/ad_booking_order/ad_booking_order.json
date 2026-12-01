@@ -51,7 +51,8 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Opportunity",
-   "options": "Opportunity"
+   "options": "Opportunity",
+   "search_index": 1
   },
   {
    "fieldname": "release_order",
@@ -85,21 +86,24 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Marketing Client",
-   "options": "Marketing Client"
+   "options": "Marketing Client",
+   "search_index": 1
   },
   {
    "depends_on": "eval:doc.party_type=='Agency'",
    "fieldname": "agency",
    "fieldtype": "Link",
    "label": "Marketing Agency",
-   "options": "Marketing Agency"
+   "options": "Marketing Agency",
+   "search_index": 1
   },
   {
    "fieldname": "customer",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Customer",
-   "options": "Customer"
+   "options": "Customer",
+   "search_index": 1
   },
   {
    "fieldname": "executive",
@@ -107,7 +111,8 @@
    "in_list_view": 1,
    "label": "Executive",
    "options": "Executive",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "company",

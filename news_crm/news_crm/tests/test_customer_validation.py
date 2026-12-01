@@ -19,3 +19,30 @@ class TestNewsCRMValidation(IntegrationTestCase):
 		self.assertTrue(callable(crm_setup.setup_crm_customizations))
 		self.assertTrue(callable(customer_validation.validate_customer))
 		self.assertTrue(callable(customer_validation.validate_opportunity))
+
+	def test_dashboards_block_guest(self):
+		from news_crm.news_crm.dashboards import get_executive_dashboard, get_management_dashboard, get_scheduling_dashboard
+		prev_user = frappe.session.user
+		try:
+			frappe.set_user("Guest")
+			with self.assertRaises(frappe.PermissionError):
+				get_executive_dashboard()
+			with self.assertRaises(frappe.PermissionError):
+				get_management_dashboard()
+			with self.assertRaises(frappe.PermissionError):
+				get_scheduling_dashboard()
+		finally:
+			frappe.set_user(prev_user)
+
+	def test_reports_execute_cleanly(self):
+		from news_crm.news_crm.report.agency_commission.agency_commission import execute as comm_exec
+		from news_crm.news_crm.report.top_agencies.top_agencies import execute as top_ag_exec
+		from news_crm.news_crm.report.top_clients.top_clients import execute as top_cl_exec
+		from news_crm.news_crm.report.agency_wise_revenue.agency_wise_revenue import execute as ag_rev_exec
+		from news_crm.news_crm.report.client_wise_revenue.client_wise_revenue import execute as cl_rev_exec
+		from news_crm.news_crm.report.agency_wise_outstanding.agency_wise_outstanding import execute as ag_out_exec
+
+		for fn in (comm_exec, top_ag_exec, top_cl_exec, ag_rev_exec, cl_rev_exec, ag_out_exec):
+			cols, data = fn(None)
+			self.assertIsInstance(cols, list)
+			self.assertIsInstance(data, list)

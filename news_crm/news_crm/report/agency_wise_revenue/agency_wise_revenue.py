@@ -14,20 +14,36 @@ def execute(filters=None):
 
 	data = []
 	agencies = frappe.get_all("Customer", filters={"is_agency": 1}, fields=["name", "customer_name", "agency_commission_rate"])
+	if not agencies:
+		return columns, data
+
+	agency_names = [ag.name for ag in agencies]
+	opp_field = "agency" if frappe.get_meta("Opportunity").has_field("agency") else "party_name"
+	opp_counts = dict(frappe.db.sql(f"""
+		SELECT `{opp_field}`, COUNT(name)
+		FROM `tabOpportunity`
+		WHERE `{opp_field}` IN %(agencies)s
+		GROUP BY `{opp_field}`
+	""", {"agencies": agency_names}))
+
+	ro_sums = dict(frappe.db.sql("""
+		SELECT agency, IFNULL(SUM(total_ro_amount), 0)
+		FROM `tabAd Release Order`
+		WHERE agency IN %(agencies)s AND ro_status IN ('Verified', 'Approved')
+		GROUP BY agency
+	""", {"agencies": agency_names}))
+
+	inv_sums = dict(frappe.db.sql("""
+		SELECT customer, IFNULL(SUM(grand_total), 0)
+		FROM `tabSales Invoice`
+		WHERE customer IN %(agencies)s AND docstatus = 1
+		GROUP BY customer
+	""", {"agencies": agency_names}))
 
 	for ag in agencies:
-		opp_count = frappe.db.count("Opportunity", {"agency": ag.name}) if frappe.get_meta("Opportunity").has_field("agency") else frappe.db.count("Opportunity", {"party_name": ag.name})
-		
-		# Total RO Value
-		ro_sum = frappe.db.sql("""
-			SELECT SUM(total_ro_amount) FROM `tabAd Release Order`
-			WHERE agency = %s AND ro_status IN ('Verified', 'Approved')
-		""", (ag.name,))[0][0] or 0.0
-
-		inv_sum = frappe.db.sql("""
-			SELECT SUM(grand_total) FROM `tabSales Invoice`
-			WHERE customer = %s AND docstatus = 1
-		""", (ag.name,))[0][0] or 0.0
+		opp_count = opp_counts.get(ag.name, 0)
+		ro_sum = float(ro_sums.get(ag.name) or 0.0)
+		inv_sum = float(inv_sums.get(ag.name) or 0.0)
 
 		comm_rate = ag.agency_commission_rate or 15.0
 		comm_amt = (ro_sum * comm_rate) / 100.0

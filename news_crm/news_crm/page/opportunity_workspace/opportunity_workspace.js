@@ -29,7 +29,7 @@ class OpportunityWorkspace {
 
 	load_data(opportunity_name) {
 		if (!opportunity_name) return;
-		let me = me || this;
+		const me = this;
 
 		frappe.call({
 			method: 'news_crm.news_crm.opportunity_summary.get_opportunity_summary',
@@ -44,6 +44,7 @@ class OpportunityWorkspace {
 
 	render_workspace(data) {
 		let opp = data.opportunity;
+		const esc = (v) => frappe.utils.escape_html(v == null ? '' : String(v));
 		let body = $(this.page.body);
 		body.find('.opp-workspace-container').remove();
 
@@ -53,19 +54,19 @@ class OpportunityWorkspace {
 				<div class="card p-3 mb-3 shadow-sm border-0" style="background: #f8f9fa; border-radius: 8px;">
 					<div class="d-flex justify-content-between align-items-center mb-2">
 						<div>
-							<h3 class="m-0 font-weight-bold text-primary">${opp.campaign_name}</h3>
-							<small class="text-muted">Customer: <strong>${opp.customer}</strong> | Media Type: <strong>${opp.media_type}</strong></small>
+							<h3 class="m-0 font-weight-bold text-primary">${esc(opp.campaign_name)}</h3>
+							<small class="text-muted">Customer: <strong>${esc(opp.customer)}</strong> | Media Type: <strong>${esc(opp.media_type)}</strong></small>
 						</div>
 						<div>
-							<span class="badge badge-info p-2 mr-2">${opp.stage}</span>
-							<span class="badge badge-warning p-2">${opp.temperature}</span>
+							<span class="badge badge-info p-2 mr-2">${esc(opp.stage)}</span>
+							<span class="badge badge-warning p-2">${esc(opp.temperature)}</span>
 						</div>
 					</div>
 					<div class="row text-center mt-3">
-						<div class="col-md-3"><strong>Agency:</strong> ${opp.agency || 'Direct'}</div>
-						<div class="col-md-3"><strong>Executive:</strong> ${opp.executive}</div>
+						<div class="col-md-3"><strong>Agency:</strong> ${esc(opp.agency || 'Direct')}</div>
+						<div class="col-md-3"><strong>Executive:</strong> ${esc(opp.executive)}</div>
 						<div class="col-md-3"><strong>Expected Value:</strong> ₹${format_currency(opp.expected_value || 0)}</div>
-						<div class="col-md-3"><strong>Probability:</strong> ${opp.probability || 0}%</div>
+						<div class="col-md-3"><strong>Probability:</strong> ${esc(opp.probability || 0)}%</div>
 					</div>
 				</div>
 
@@ -106,12 +107,12 @@ class OpportunityWorkspace {
 							${(data.activities || []).map(a => `
 								<li class="list-group-item d-flex justify-content-between align-items-center">
 									<div>
-										<span class="badge badge-info p-2 mr-2">${a.activity_type || 'Meeting'}</span>
-										<strong>${a.name}</strong> | Date: ${a.activity_datetime} | Outcome: <strong>${a.outcome || '-'}</strong>
-										${a.notes ? `<div class="small text-muted mt-1">${a.notes}</div>` : ''}
+										<span class="badge badge-info p-2 mr-2">${esc(a.activity_type || 'Meeting')}</span>
+										<strong>${esc(a.name)}</strong> | Date: ${esc(a.activity_datetime)} | Outcome: <strong>${esc(a.outcome || '-')}</strong>
+										${a.notes ? `<div class="small text-muted mt-1">${esc(a.notes)}</div>` : ''}
 									</div>
 									<div>
-										<span class="text-muted small">Executive: ${a.executive}</span>
+										<span class="text-muted small">Executive: ${esc(a.executive)}</span>
 									</div>
 								</li>
 							`).join('') || '<li class="list-group-item text-muted text-center py-4">No meetings or activities logged yet.</li>'}
@@ -128,11 +129,11 @@ class OpportunityWorkspace {
 							${(data.proposals || []).map(p => `
 								<li class="list-group-item d-flex justify-content-between align-items-center">
 									<div>
-										<span class="badge badge-secondary p-2 mr-2">${p.proposal_version}</span>
-										<strong>${p.name}</strong> | Date: ${p.proposal_date} | Amount: <strong>₹${format_currency(p.final_amount)}</strong>
+										<span class="badge badge-secondary p-2 mr-2">${esc(p.proposal_version)}</span>
+										<strong>${esc(p.name)}</strong> | Date: ${esc(p.proposal_date)} | Amount: <strong>₹${format_currency(p.final_amount)}</strong>
 									</div>
 									<div>
-										<span class="badge badge-success p-2">${p.proposal_status}</span>
+										<span class="badge badge-success p-2">${esc(p.proposal_status)}</span>
 									</div>
 								</li>
 							`).join('') || '<li class="list-group-item text-muted text-center py-4">No proposals created yet.</li>'}
@@ -149,11 +150,11 @@ class OpportunityWorkspace {
 							${(data.release_orders || []).map(r => `
 								<li class="list-group-item d-flex justify-content-between align-items-center">
 									<div>
-										<span class="badge badge-dark p-2 mr-2">RO Ref: ${r.ro_number}</span>
-										<strong>${r.name}</strong> | Date: ${r.ro_date} | Amount: <strong>₹${format_currency(r.total_ro_amount)}</strong>
+										<span class="badge badge-dark p-2 mr-2">RO Ref: ${esc(r.ro_number)}</span>
+										<strong>${esc(r.name)}</strong> | Date: ${esc(r.ro_date)} | Amount: <strong>₹${format_currency(r.total_ro_amount)}</strong>
 									</div>
 									<div>
-										<span class="badge badge-info p-2">${r.ro_status}</span>
+										<span class="badge badge-info p-2">${esc(r.ro_status)}</span>
 									</div>
 								</li>
 							`).join('') || '<li class="list-group-item text-muted text-center py-4">No Release Orders received yet.</li>'}

@@ -75,7 +75,8 @@
    "in_standard_filter": 1,
    "label": "Opportunity",
    "options": "Opportunity",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fetch_from": "opportunity.company",
@@ -107,7 +108,8 @@
    "in_standard_filter": 1,
    "label": "Marketing Client",
    "options": "Marketing Client",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "depends_on": "eval:doc.party_type=='Agency'",
@@ -117,14 +119,16 @@
    "in_standard_filter": 1,
    "label": "Marketing Agency",
    "options": "Marketing Agency",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "customer",
    "fieldtype": "Link",
    "hidden": 1,
    "label": "Customer",
-   "options": "Customer"
+   "options": "Customer",
+   "search_index": 1
   },
   {
    "fieldname": "executive",
@@ -133,7 +137,8 @@
    "label": "Executive",
    "options": "Executive",
    "read_only": 0,
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "cb_1",

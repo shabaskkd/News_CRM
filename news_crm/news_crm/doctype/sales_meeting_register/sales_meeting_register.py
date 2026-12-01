@@ -425,6 +425,7 @@ class SalesMeetingRegister(Document):
 
 @frappe.whitelist()
 def calculate_sales_meeting_batta(executive=None, starting_date_and_time=None, ending_date_and_time=None, total_distance=0, total_hours=0, company=None):
+	frappe.has_permission("Sales Meeting Register", "read", throw=True)
 	"""
 	Calculates Bata for Sales Meeting Register:
 	- Condition: Always Inside Kerala

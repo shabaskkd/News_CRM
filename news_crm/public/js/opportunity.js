@@ -166,8 +166,8 @@ frappe.ui.form.on('Opportunity', {
             setup_activity_tab_buttons(frm);
             customize_dashboard_badges(frm);
 
-            // Re-apply on tab switches or dynamic dashboard renders
-            frm.page.wrapper.find('.form-tab, .nav-link, a, .nav-item').on('click', function() {
+            // Re-apply on tab switches or dynamic dashboard renders (namespaced to avoid duplicate bindings)
+            frm.page.wrapper.find('.form-tab, .nav-link, .nav-item').off('click.news_crm').on('click.news_crm', function() {
                 setTimeout(() => {
                     render_opportunity_stream(frm);
                     setup_activity_tab_buttons(frm);
@@ -323,20 +323,22 @@ function render_opportunity_stream(frm) {
                                 </div>
                                 ${(data.activities || []).length > 0 ? `
                                     <div class="list-group list-group-flush">
-                                        ${data.activities.map(a => `
+                                        ${data.activities.map(a => {
+                                            const esc = frappe.utils.escape_html;
+                                            return `
                                             <div class="list-group-item px-0 py-2" style="font-size: 12px; border-bottom: 1px solid #f0f4f8;">
                                                 <div class="d-flex justify-content-between align-items-center">
-                                                    <a href="/app/sales-meeting-register/${a.name}" class="font-weight-bold text-primary">${a.name}</a>
-                                                    <span class="badge badge-info" style="font-size: 10px;">${a.activity_type || 'Meeting'}</span>
+                                                    <a href="/app/sales-meeting-register/${encodeURIComponent(a.name)}" class="font-weight-bold text-primary">${esc(a.name)}</a>
+                                                    <span class="badge badge-info" style="font-size: 10px;">${esc(a.activity_type || 'Meeting')}</span>
                                                 </div>
                                                 <div class="small text-muted mt-1">
-                                                    <i class="fa fa-clock-o mr-1"></i>${a.activity_datetime || '-'} | <i class="fa fa-user mr-1"></i>${a.executive || '-'}
+                                                    <i class="fa fa-clock-o mr-1"></i>${esc(a.activity_datetime || '-')} | <i class="fa fa-user mr-1"></i>${esc(a.executive || '-')}
                                                 </div>
                                                 <div class="d-flex justify-content-between align-items-center mt-1 flex-wrap" style="gap: 4px;">
-                                                    <span class="badge badge-secondary" style="font-size: 10px;">${a.outcome || '-'}</span>
+                                                    <span class="badge badge-secondary" style="font-size: 10px;">${esc(a.outcome || '-')}</span>
                                                     ${a.next_follow_up_date ? `
                                                         <span class="badge badge-light border text-primary font-weight-bold" style="font-size: 10px;">
-                                                            <i class="fa fa-calendar mr-1"></i>Next: ${a.next_follow_up_date}
+                                                            <i class="fa fa-calendar mr-1"></i>Next: ${esc(a.next_follow_up_date)}
                                                         </span>
                                                     ` : ''}
                                                     ${a.departure_location || a.total_distance ? `
@@ -346,7 +348,7 @@ function render_opportunity_stream(frm) {
                                                     ` : ''}
                                                 </div>
                                             </div>
-                                        `).join('')}
+                                        `;}).join('')}
                                     </div>
                                 ` : '<div class="text-muted p-4 text-center small">No meetings logged yet.</div>'}
                             </div>
@@ -363,16 +365,18 @@ function render_opportunity_stream(frm) {
                                 </div>
                                 ${(data.proposals || []).length > 0 ? `
                                     <div class="list-group list-group-flush">
-                                        ${data.proposals.map(p => `
+                                        ${data.proposals.map(p => {
+                                            const esc = frappe.utils.escape_html;
+                                            return `
                                             <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center" style="font-size: 12px; border-bottom: 1px solid #f0f4f8;">
                                                 <div>
-                                                    <a href="/app/ad-proposal/${p.name}" class="font-weight-bold text-success">${p.name}</a>
-                                                    <span class="small text-muted ml-1">(${p.proposal_version})</span>
-                                                    <div class="small text-muted mt-1">Date: ${p.proposal_date || '-'} | <strong>₹${format_currency(p.final_amount)}</strong></div>
+                                                    <a href="/app/ad-proposal/${encodeURIComponent(p.name)}" class="font-weight-bold text-success">${esc(p.name)}</a>
+                                                    <span class="small text-muted ml-1">(${esc(p.proposal_version)})</span>
+                                                    <div class="small text-muted mt-1">Date: ${esc(p.proposal_date || '-')} | <strong>₹${format_currency(p.final_amount)}</strong></div>
                                                 </div>
-                                                <span class="badge badge-success p-1" style="font-size: 10px;">${p.proposal_status}</span>
+                                                <span class="badge badge-success p-1" style="font-size: 10px;">${esc(p.proposal_status)}</span>
                                             </div>
-                                        `).join('')}
+                                        `;}).join('')}
                                     </div>
                                 ` : '<div class="text-muted small p-4 text-center">No proposals created yet.</div>'}
                             </div>
@@ -389,15 +393,17 @@ function render_opportunity_stream(frm) {
                                 </div>
                                 ${(data.release_orders || []).length > 0 ? `
                                     <div class="list-group list-group-flush">
-                                        ${data.release_orders.map(r => `
+                                        ${data.release_orders.map(r => {
+                                            const esc = frappe.utils.escape_html;
+                                            return `
                                             <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center" style="font-size: 12px; border-bottom: 1px solid #f0f4f8;">
                                                 <div>
-                                                    <a href="/app/ad-release-order/${r.name}" class="font-weight-bold text-warning">RO: ${r.ro_number}</a>
-                                                    <div class="small text-muted mt-1">Date: ${r.ro_date || '-'} | <strong>₹${format_currency(r.total_ro_amount)}</strong></div>
+                                                    <a href="/app/ad-release-order/${encodeURIComponent(r.name)}" class="font-weight-bold text-warning">RO: ${esc(r.ro_number)}</a>
+                                                    <div class="small text-muted mt-1">Date: ${esc(r.ro_date || '-')} | <strong>₹${format_currency(r.total_ro_amount)}</strong></div>
                                                 </div>
-                                                <span class="badge badge-dark p-1" style="font-size: 10px;">${r.ro_status}</span>
+                                                <span class="badge badge-dark p-1" style="font-size: 10px;">${esc(r.ro_status)}</span>
                                             </div>
-                                        `).join('')}
+                                        `;}).join('')}
                                     </div>
                                 ` : '<div class="text-muted small p-4 text-center">No Release Orders logged yet.</div>'}
                             </div>
@@ -414,16 +420,18 @@ function render_opportunity_stream(frm) {
                                 </div>
                                 ${(data.booking_orders || []).length > 0 ? `
                                     <div class="list-group list-group-flush">
-                                        ${data.booking_orders.map(b => `
+                                        ${data.booking_orders.map(b => {
+                                            const esc = frappe.utils.escape_html;
+                                            return `
                                             <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center" style="font-size: 12px; border-bottom: 1px solid #f0f4f8;">
                                                 <div>
-                                                    <a href="/app/ad-booking-order/${b.name}" class="font-weight-bold text-info">${b.name}</a>
-                                                    ${b.release_order ? `<div class="small text-muted">RO: ${b.release_order}</div>` : ''}
-                                                    <div class="small text-muted mt-1">Date: ${b.bo_date || '-'} | <strong>₹${format_currency(b.total_bo_amount)}</strong></div>
+                                                    <a href="/app/ad-booking-order/${encodeURIComponent(b.name)}" class="font-weight-bold text-info">${esc(b.name)}</a>
+                                                    ${b.release_order ? `<div class="small text-muted">RO: ${esc(b.release_order)}</div>` : ''}
+                                                    <div class="small text-muted mt-1">Date: ${esc(b.bo_date || '-')} | <strong>₹${format_currency(b.total_bo_amount)}</strong></div>
                                                 </div>
-                                                <span class="badge badge-info p-1" style="font-size: 10px;">${b.bo_status || 'Draft'}</span>
+                                                <span class="badge badge-info p-1" style="font-size: 10px;">${esc(b.bo_status || 'Draft')}</span>
                                             </div>
-                                        `).join('')}
+                                        `;}).join('')}
                                     </div>
                                 ` : '<div class="text-muted small p-4 text-center">No Booking Orders created yet.</div>'}
                             </div>

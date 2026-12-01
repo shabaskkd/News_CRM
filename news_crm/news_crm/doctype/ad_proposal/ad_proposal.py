@@ -255,6 +255,7 @@ class AdProposal(Document):
 
 @frappe.whitelist()
 def get_next_proposal_version(opportunity):
+	frappe.has_permission("Ad Proposal", "read", throw=True)
 	if not opportunity:
 		return "V1"
 	existing_count = frappe.db.count("Ad Proposal", {"opportunity": opportunity})

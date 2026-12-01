@@ -13,17 +13,23 @@ def execute(filters=None):
 
 	data = []
 	agencies = frappe.get_all("Customer", filters={"is_agency": 1}, fields=["name", "customer_name"])
+	if not agencies:
+		return columns, data
+
+	agency_names = [ag.name for ag in agencies]
+	inv_rows = frappe.db.sql("""
+		SELECT customer, COUNT(name) as cnt, IFNULL(SUM(grand_total), 0) as inv, IFNULL(SUM(outstanding_amount), 0) as out_amt
+		FROM `tabSales Invoice`
+		WHERE customer IN %(agencies)s AND docstatus = 1
+		GROUP BY customer
+	""", {"agencies": agency_names}, as_dict=True)
+	inv_map = {r.customer: r for r in inv_rows}
 
 	for ag in agencies:
-		res = frappe.db.sql("""
-			SELECT COUNT(name), SUM(grand_total), SUM(outstanding_amount)
-			FROM `tabSales Invoice`
-			WHERE customer = %s AND docstatus = 1
-		""", (ag.name,))
-
-		cnt = res[0][0] or 0
-		inv = res[0][1] or 0.0
-		out = res[0][2] or 0.0
+		r = inv_map.get(ag.name)
+		cnt = int(r.cnt) if r else 0
+		inv = float(r.inv) if r else 0.0
+		out = float(r.out_amt) if r else 0.0
 		paid = inv - out
 
 		if out > 0 or cnt > 0:

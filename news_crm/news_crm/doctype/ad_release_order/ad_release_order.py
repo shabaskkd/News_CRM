@@ -172,9 +172,16 @@ class AdReleaseOrder(Document):
 
 		# Calculate executive allocated amounts and office units
 		base_amount = self.grand_total or self.net_total or self.total_ro_amount or 0.0
-		for ex in (self.get("executives") or []):
+		exec_rows = self.get("executives") or []
+		missing_ou_execs = list({ex.executive for ex in exec_rows if not ex.office_unit and ex.executive})
+		ou_map = {}
+		if missing_ou_execs:
+			ou_map = dict(
+				frappe.get_all("Executive", filters={"name": ["in", missing_ou_execs]}, fields=["name", "office_unit"], as_list=True)
+			)
+		for ex in exec_rows:
 			if not ex.office_unit and ex.executive:
-				ex.office_unit = frappe.db.get_value("Executive", ex.executive, "office_unit")
+				ex.office_unit = ou_map.get(ex.executive)
 			pct = flt(ex.percentage) if ex.percentage is not None else 100.0
 			ex.allocated_amount = round(base_amount * (pct / 100.0), 2)
 
@@ -200,6 +207,7 @@ def get_tax_template_details(taxes_and_charges):
 	if not taxes_and_charges:
 		return []
 	doc = frappe.get_doc("Sales Taxes and Charges Template", taxes_and_charges)
+	doc.check_permission("read")
 	taxes = []
 	for row in doc.taxes:
 		rate = flt(row.rate)
@@ -223,6 +231,7 @@ def get_tax_template_details(taxes_and_charges):
 
 @frappe.whitelist()
 def get_executive_details(executive):
+	frappe.has_permission("Executive", "read", throw=True)
 	if not executive:
 		return {}
 	ou = frappe.db.get_value("Executive", executive, ["office_unit", "branch", "region"], as_dict=True)

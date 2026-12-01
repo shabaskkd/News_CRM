@@ -6,45 +6,46 @@ def get_opportunity_summary(opportunity):
 		return {"opportunity": {}, "activities": [], "proposals": [], "release_orders": []}
 
 	opp = frappe.get_doc("Opportunity", opportunity)
+	opp.check_permission("read")
 	
 	try:
-		activities = frappe.get_all("Sales Meeting Register", 
+		activities = frappe.get_list("Sales Meeting Register", 
 			filters={"opportunity": opportunity},
 			fields=["name", "activity_type", "activity_datetime", "executive", "outcome", "notes", "departure_location", "destination_location", "total_distance", "next_follow_up_date"],
 			order_by="activity_datetime desc"
 		)
 	except Exception as e:
-		frappe.log_error(f"Error fetching Sales Meeting Register for {opportunity}: {e}")
+		frappe.log_error(title="Opportunity Summary Error", message=f"Error fetching Sales Meeting Register for {opportunity}: {e}")
 		activities = []
 
 	try:
-		proposals = frappe.get_all("Ad Proposal",
+		proposals = frappe.get_list("Ad Proposal",
 			filters={"opportunity": opportunity},
 			fields=["name", "proposal_version", "proposal_date", "final_amount", "proposal_status", "is_finalized"],
 			order_by="creation desc"
 		)
 	except Exception as e:
-		frappe.log_error(f"Error fetching Ad Proposal for {opportunity}: {e}")
+		frappe.log_error(title="Opportunity Summary Error", message=f"Error fetching Ad Proposal for {opportunity}: {e}")
 		proposals = []
 
 	try:
-		ros = frappe.get_all("Ad Release Order",
+		ros = frappe.get_list("Ad Release Order",
 			filters={"opportunity": opportunity},
 			fields=["name", "ro_number", "ro_date", "total_ro_amount", "ro_status"],
 			order_by="ro_date desc"
 		)
 	except Exception as e:
-		frappe.log_error(f"Error fetching Ad Release Order for {opportunity}: {e}")
+		frappe.log_error(title="Opportunity Summary Error", message=f"Error fetching Ad Release Order for {opportunity}: {e}")
 		ros = []
 
 	try:
-		bos = frappe.get_all("Ad Booking Order",
+		bos = frappe.get_list("Ad Booking Order",
 			filters={"opportunity": opportunity},
 			fields=["name", "bo_date", "total_bo_amount", "bo_status", "release_order"],
 			order_by="bo_date desc"
 		)
 	except Exception as e:
-		frappe.log_error(f"Error fetching Ad Booking Order for {opportunity}: {e}")
+		frappe.log_error(title="Opportunity Summary Error", message=f"Error fetching Ad Booking Order for {opportunity}: {e}")
 		bos = []
 
 	return {

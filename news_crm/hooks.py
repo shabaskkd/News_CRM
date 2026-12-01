@@ -4,6 +4,7 @@ app_publisher = "shabas"
 app_description = "News CRM for Media and Broadcast Industry"
 app_email = "shabaseravannur3@gmail.com"
 app_license = "mit"
+required_apps = ["frappe/erpnext"]
 
 # Includes in <head>
 # ------------------
