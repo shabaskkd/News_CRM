@@ -12,7 +12,8 @@ def get_opportunity_summary(opportunity):
 		activities = frappe.get_list("Sales Meeting Register", 
 			filters={"opportunity": opportunity},
 			fields=["name", "activity_type", "activity_datetime", "executive", "outcome", "notes", "departure_location", "destination_location", "total_distance", "next_follow_up_date"],
-			order_by="activity_datetime desc"
+			order_by="activity_datetime desc",
+			limit_page_length=50
 		)
 	except Exception as e:
 		frappe.log_error(title="Opportunity Summary Error", message=f"Error fetching Sales Meeting Register for {opportunity}: {e}")
@@ -22,7 +23,8 @@ def get_opportunity_summary(opportunity):
 		proposals = frappe.get_list("Ad Proposal",
 			filters={"opportunity": opportunity},
 			fields=["name", "proposal_version", "proposal_date", "final_amount", "proposal_status", "is_finalized"],
-			order_by="creation desc"
+			order_by="creation desc",
+			limit_page_length=50
 		)
 	except Exception as e:
 		frappe.log_error(title="Opportunity Summary Error", message=f"Error fetching Ad Proposal for {opportunity}: {e}")
@@ -32,7 +34,8 @@ def get_opportunity_summary(opportunity):
 		ros = frappe.get_list("Ad Release Order",
 			filters={"opportunity": opportunity},
 			fields=["name", "ro_number", "ro_date", "total_ro_amount", "ro_status"],
-			order_by="ro_date desc"
+			order_by="ro_date desc",
+			limit_page_length=50
 		)
 	except Exception as e:
 		frappe.log_error(title="Opportunity Summary Error", message=f"Error fetching Ad Release Order for {opportunity}: {e}")
@@ -42,7 +45,8 @@ def get_opportunity_summary(opportunity):
 		bos = frappe.get_list("Ad Booking Order",
 			filters={"opportunity": opportunity},
 			fields=["name", "bo_date", "total_bo_amount", "bo_status", "release_order"],
-			order_by="bo_date desc"
+			order_by="bo_date desc",
+			limit_page_length=50
 		)
 	except Exception as e:
 		frappe.log_error(title="Opportunity Summary Error", message=f"Error fetching Ad Booking Order for {opportunity}: {e}")

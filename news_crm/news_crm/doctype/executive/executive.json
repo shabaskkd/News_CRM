@@ -34,7 +34,8 @@
    "in_standard_filter": 1,
    "label": "Employee",
    "mandatory_depends_on": "eval:doc.party_type==\"Employee\"",
-   "options": "Employee"
+   "options": "Employee",
+   "search_index": 1
   },
   {
    "depends_on": "eval:doc.party_type==\"Supplier\"",
@@ -44,7 +45,8 @@
    "in_standard_filter": 1,
    "label": "Supplier",
    "mandatory_depends_on": "eval:doc.party_type==\"Supplier\"",
-   "options": "Supplier"
+   "options": "Supplier",
+   "search_index": 1
   },
   {
    "fieldname": "executive_name",
@@ -61,7 +63,8 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Office Unit",
-   "options": "Office Unit"
+   "options": "Office Unit",
+   "search_index": 1
   },
   {
    "fetch_from": "office_unit.branch",
@@ -71,7 +74,8 @@
    "in_standard_filter": 1,
    "label": "Branch",
    "options": "Branch",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fetch_from": "office_unit.region",
@@ -81,7 +85,8 @@
    "in_standard_filter": 1,
    "label": "Region",
    "options": "Region",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "default": "0",

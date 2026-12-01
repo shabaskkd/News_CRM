@@ -97,7 +97,8 @@
    "fieldname": "company",
    "fieldtype": "Link",
    "label": "Company",
-   "options": "Company"
+   "options": "Company",
+   "search_index": 1
   },
   {
    "fieldname": "platform",
@@ -135,7 +136,8 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Outcome",
-   "options": "Ad Activity Outcome Master"
+   "options": "Ad Activity Outcome Master",
+   "search_index": 1
   },
   {
    "fieldname": "next_follow_up_date",
@@ -164,7 +166,8 @@
    "hidden": 1,
    "label": "Employee",
    "options": "Employee",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "travel_type",
@@ -238,7 +241,8 @@
    "fieldtype": "Link",
    "label": "Travel Claim Journal Entry",
    "options": "Journal Entry",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "amended_from",

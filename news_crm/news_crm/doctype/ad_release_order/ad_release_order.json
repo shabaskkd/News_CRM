@@ -90,7 +90,8 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Proposal Reference",
-   "options": "Ad Proposal"
+   "options": "Ad Proposal",
+   "search_index": 1
   },
   {
    "default": "Client",

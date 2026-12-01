@@ -35,7 +35,8 @@
    "in_standard_filter": 1,
    "label": "Property",
    "options": "Ad Property Master",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fetch_from": "property.media_type",
@@ -114,7 +115,8 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Program",
-   "options": "TV Program Master"
+   "options": "TV Program Master",
+   "search_index": 1
   },
   {
    "depends_on": "eval:doc.media_type=='Event'",
@@ -122,7 +124,8 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Event",
-   "options": "Event Master"
+   "options": "Event Master",
+   "search_index": 1
   },
   {
    "depends_on": "eval:doc.media_type=='Digital'",
@@ -130,7 +133,8 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Digital Platform",
-   "options": "Digital Platform Master"
+   "options": "Digital Platform Master",
+   "search_index": 1
   },
   {
    "depends_on": "eval:doc.media_type=='Digital'",
@@ -138,7 +142,8 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Digital Category",
-   "options": "Digital Category Master"
+   "options": "Digital Category Master",
+   "search_index": 1
   },
   {
    "fieldname": "sb_desc",

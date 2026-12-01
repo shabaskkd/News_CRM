@@ -60,13 +60,15 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Release Order (RO)",
-   "options": "Ad Release Order"
+   "options": "Ad Release Order",
+   "search_index": 1
   },
   {
    "fieldname": "proposal_reference",
    "fieldtype": "Link",
    "label": "Proposal Reference",
-   "options": "Ad Proposal"
+   "options": "Ad Proposal",
+   "search_index": 1
   },
   {
    "fieldname": "col_break_1",
