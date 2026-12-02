@@ -1,4 +1,4 @@
-# Copyright (c) 2026, shabas and contributors
+# Copyright (c) 2026, Shabas Ahammed (shabaseravannur3@gmail.com) and contributors
 # See license.txt
 
 import frappe

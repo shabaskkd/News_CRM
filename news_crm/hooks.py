@@ -1,6 +1,6 @@
 app_name = "news_crm"
 app_title = "News CRM"
-app_publisher = "shabas"
+app_publisher = "Shabas Ahammed"
 app_description = "News CRM for Media and Broadcast Industry"
 app_email = "shabaseravannur3@gmail.com"
 app_license = "mit"

@@ -1,7 +1,7 @@
 [project]
 name = "news_crm"
 authors = [
-    { name = "shabas", email = "shabaseravannur3@gmail.com"}
+    { name = "Shabas Ahammed", email = "shabaseravannur3@gmail.com" }
 ]
 description = "News CRM for Media and Broadcast Industry"
 requires-python = ">=3.10"
